@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#065f46" />
   <title>YETKAZ — FDTU Tezkor Yetkazib Berish</title>
-  <meta name="description" content="YETKAZ — Farg‘ona davlat texnika universiteti (FDTU) kampusi bo‘ylab do‘kon va oshxonalardan bepul yetkazib berish. Milliy food, Eco talaba." />
+  <meta name="description" content="YETKAZ — Farg‘ona davlat texnika universiteti hududiga do‘kon va oshxonalardan bepul yetkazib berish. Milliy food, Eco talaba." />
   <meta property="og:title" content="YETKAZ — FDTU tezkor yetkazib berish" />
   <meta property="og:description" content="Buyurtma bering — yotoqxonangizgacha yetkazamiz. Yetkazish 0 so‘m." />
   <meta property="og:type" content="website" />
@@ -1200,6 +1200,7 @@
     .order-focus { outline: 3px solid #f59e0b; outline-offset: 2px; }
     /* Pastki menyu va "Savat" tugmasi oxirgi mahsulotni yopib qo'ymasin */
     .main-scroll { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+    .role-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
     .wait-badge { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; vertical-align: middle; }
     .wait-badge.wait-warn { background: #fffbeb; color: #b45309; }
     .wait-badge.wait-late { background: #fef2f2; color: #dc2626; }
@@ -1294,6 +1295,18 @@
     siteUrl: "https://ozodbekvaliyev2310-hue.github.io/Yetkaz-fdtu/"
   };
 
+  /* Har bir panelning o'z hisobi va o'z paroli (Firebase Authentication'da yaratilgan) */
+  var STAFF_LOGINS = [
+    { id: "courier", label: "Abdulaziz", sub: "Zakazlarni qabul qilish, tayyorlash, yetkazish", email: "kuryer@yetkaz-fdtu.app" },
+    { id: "milliy", label: "&#127978; Milliy food", sub: "Sotuvchi: mahsulot joylash", email: "milliy@yetkaz-fdtu.app" },
+    { id: "eco", label: "&#127978; Eco talaba", sub: "Sotuvchi: mahsulot joylash", email: "eco@yetkaz-fdtu.app" },
+    { id: "admin", label: "&#128737;&#65039; Admin", sub: "Hammasini boshqarish, daromad", email: "admin@yetkaz-fdtu.app" }
+  ];
+  function staffLoginById(id) {
+    for (var i = 0; i < STAFF_LOGINS.length; i++) if (STAFF_LOGINS[i].id === id) return STAFF_LOGINS[i];
+    return null;
+  }
+
   var STORES = [
     { id: "milliy", name: "Milliy food", desc: "Lavash, hot-dog, somsa, gamburger, osh va milliy taomlar" },
     { id: "eco", name: "Eco talaba", desc: "Semichka, kola, fanta, ichimliklar va kundalik magazin mahsulotlari" }
@@ -1372,6 +1385,7 @@
   var REVENUE_DAYS_SHOWN = 14;  // jadvalda necha kun ko'rinadi
   var orderNumberById = {};   // yangi buyurtma raqami (Telegram xabari uchun darhol kerak)
   var justLoggedIn = false;
+  var loginExpect = "";       // qaysi panel tanlab kirilgan (boshqa panelga tushib qolmaslik uchun)
   var newOrderAlert = null;   // xodim paneli: katta "YANGI ZAKAZ" oynasi
   var tgFound = null;         // admin: botga /start bosganlar ro'yxati   // kirish audit yozuvi rol aniqlangach yoziladi
   var ORDER_GAP_MS = 20000;   // Firestore qoidasidagi 20 soniya bilan bir xil
@@ -1552,6 +1566,9 @@
         ui.entered = true;
         ui.activeTab = "admin";
         focusOrderId = String(qs.get("order") || "").slice(0, 60);
+        /* Botdagi tugmadan kelgan — Abdulaziz paneli tanlangan bo'ladi, faqat parol kiritadi */
+        var rol = String(qs.get("rol") || "courier");
+        if (staffLoginById(rol)) { ui.login.selectedRole = rol; ui.login.pwInput = ""; }
       }
     } catch (e) {}
     /* Telegram ichida ochilgan bo'lsa — butun ekranga yoyamiz */
@@ -1885,6 +1902,8 @@
     }
     function watchStaff() {
       clearStaffSubs();
+      /* Sotuvchi zakazlar bilan ishlamaydi — buyurtmalarni yuklamaymiz (o'qishlar tejaladi) */
+      if (staff && staff.role === "seller") { setStaffOrders([]); return; }
       /* Admin: oxirgi 30 kunning hamma buyurtmalari (kunlik daromad aniq chiqishi uchun). Boshqalar: oxirgi 300 ta */
       var oq = (staff && staff.role === "admin")
         ? F.query(F.collection(fs, "orders"), F.where("createdAt", ">=", F.Timestamp.fromMillis(Date.now() - REVENUE_DAYS_WINDOW * 86400000)), F.orderBy("createdAt", "desc"), F.limit(5000))
@@ -2015,6 +2034,15 @@
                 return;
               }
               var sd = s.data();
+              var got = sd.role === "seller" ? (sd.store || "all") : sd.role;
+              if (loginExpect && got !== loginExpect && !(sd.role === "seller" && sd.store === "all" && (loginExpect === "milliy" || loginExpect === "eco"))) {
+                loginExpect = "";
+                staff = null;
+                F.signOut(auth);
+                showToast("Bu parol boshqa panelniki. To‘g‘ri panelni tanlab qayta kiring.");
+                return;
+              }
+              loginExpect = "";
               staff = { role: sd.role, store: sd.store || "all", label: sd.name || user.email };
               watchStaff();
               if (justLoggedIn) { justLoggedIn = false; api.addAudit("Boshqaruv Markazi ochildi: " + staff.label); }
@@ -2055,6 +2083,21 @@
         return auth ? F.signOut(auth) : Promise.resolve();
       },
       placeOrders: function (common, byStore) {
+        /* Bir vaqtda ko'p zakaz tushsa (hisoblagich/omborda to'qnashuv) — avtomatik qayta urinamiz */
+        var tries = 0;
+        var attempt = function () {
+          return api.placeOrdersOnce(common, byStore).catch(function (e) {
+            var c = String((e && e.code) || "");
+            if ((c === "aborted" || c === "failed-precondition" || c === "unavailable" || c === "deadline-exceeded") && tries < 4) {
+              tries++;
+              return new Promise(function (res) { setTimeout(res, 250 + Math.random() * 700 * tries); }).then(attempt);
+            }
+            throw e;
+          });
+        };
+        return attempt();
+      },
+      placeOrdersOnce: function (common, byStore) {
         if (!auth || !fs) return Promise.reject(new Error("Server hali tayyor emas. Bir necha soniyadan keyin qayta urinib ko‘ring."));
         var numbers = {};
         return ensureUser().then(function () { return F.runTransaction(fs, function (tx) {
@@ -2466,7 +2509,8 @@
 
   function relevantForStaff(o) {
     if (!staff) return false;
-    if (staff.role === "seller") return staff.store === "all" || staff.store === o.store;
+    /* Sotuvchi zakaz bilan ishlamaydi — unga signal chalinmaydi */
+    if (staff.role === "seller") return false;
     return true;
   }
 
@@ -2595,7 +2639,7 @@
       '<div class="chooser-wrap">' +
         '<div class="chooser-head">' +
           '<h2>Do‘konni tanlang</h2>' +
-          '<p>FDTU kampusi bo‘ylab yetkazish doim 0 so‘m (Bepul)</p>' +
+          '<p>Universitet hududiga yetkazib berish bepul</p>' +
         '</div>' +
         cards +
       '</div>'
@@ -2627,7 +2671,9 @@
     }
 
     var prodsHtml = "";
-    if (!data.ready || (!data.loadedStores[storeKey] && !data.loadedStores["*"])) {
+    if (data.error && !data.loadedStores[storeKey] && !data.loadedStores["*"]) {
+      prodsHtml = '<div class="card" style="text-align:center; padding:24px 16px;"><p class="muted-note">Mahsulotlarni yuklab bo‘lmadi. Internetni tekshirib, sahifani yangilang.</p></div>';
+    } else if (!data.ready || (!data.loadedStores[storeKey] && !data.loadedStores["*"])) {
       prodsHtml = '<div class="card" style="text-align:center; padding:24px 16px;"><p class="muted-note">Mahsulotlar yuklanmoqda&hellip;</p></div>';
     } else if (list.length === 0) {
       prodsHtml =
@@ -2681,7 +2727,7 @@
             '<span>' + escapeHtml(storeNumbered(storeKey)) + '</span>' +
             '<span class="badge-active">0 so‘m yetkazish</span>' +
           '</div>' +
-          '<p class="muted-note">FDTU kampusi bo‘ylab 5&ndash;10 daqiqada tezkor yetkazib berish.</p>' +
+          '<p class="muted-note">Universitet hududiga 5&ndash;10 daqiqada yetkazib beramiz.</p>' +
         '</div>' +
         '<div style="margin-bottom:10px;">' +
           '<input type="search" class="text-input" placeholder="Mahsulot nomini qidiring..." value="' + escapeHtml(ui.searchQuery || "") + '" data-bind="searchQuery" />' +
@@ -2880,10 +2926,20 @@
     if (CLOUD) {
       return (
         top +
-          '<p class="muted-note" style="margin-bottom:10px;">Xodim hisobingiz bilan kiring.</p>' +
-          '<input type="email" class="text-input" placeholder="Email" autocomplete="username" value="' + escapeHtml(L.email) + '" data-bind="login.email" style="margin-bottom:8px;" />' +
+          '<div style="font-size:13px; font-weight:800; color:var(--muted); margin-bottom:8px;">Panelni tanlang</div>' +
+          (function () {
+            var sel = staffLoginById(L.selectedRole) ? L.selectedRole : "courier";
+            var h = "";
+            for (var i = 0; i < STAFF_LOGINS.length; i++) {
+              var r = STAFF_LOGINS[i];
+              h += '<div class="role-option ' + (sel === r.id ? "active" : "") + '" data-action="select-admin-role" data-role="' + r.id + '">' +
+                '<span class="role-label">' + r.label + '<small class="role-sub">' + r.sub + '</small></span><span class="radio-dot"></span></div>';
+            }
+            return h;
+          })() +
+          '<div style="font-size:13px; font-weight:800; color:var(--muted); margin:12px 0 6px;">Shu panelning paroli</div>' +
           '<div class="pw-wrap">' +
-            '<input type="' + (L.showPw ? "text" : "password") + '" class="text-input" placeholder="Parol" autocomplete="current-password" value="' + escapeHtml(L.pwInput) + '" data-bind="login.pwInput" style="padding-right:42px;" />' +
+            '<input type="' + (L.showPw ? "text" : "password") + '" class="text-input" placeholder="Parolni kiriting" autocomplete="current-password" value="' + escapeHtml(L.pwInput) + '" data-bind="login.pwInput" style="padding-right:42px;" />' +
             '<button type="button" class="pw-eye" data-action="toggle-pw" aria-label="Ko‘rish">&#128065;&#65039;</button>' +
           '</div>' +
           '<button type="button" class="primary-btn" data-action="login"' + (busy ? " disabled" : "") + '>' + (busy ? "Tekshirilmoqda&hellip;" : "Kirish") + '</button>' +
@@ -2892,7 +2948,7 @@
     }
     var roles = [
       { id: "seller", label: "&#127978; Sotuvchi" },
-      { id: "courier", label: "&#128757; " + escapeHtml(COURIER.name) },
+      { id: "courier", label: escapeHtml(COURIER.name) },
       { id: "admin", label: "&#128737;&#65039; SUPER_ADMIN" }
     ];
     var rolesHtml = "";
@@ -3031,11 +3087,7 @@
             '<div class="stat-card"><div class="stat-label">Sotilgan mahsulot</div><div class="stat-val">' + totalSoldUnits + ' dona</div></div>' +
             '<div class="stat-card"><div class="stat-label">Sotuv tushumi</div><div class="stat-val">' + formatSom(totalSellerRev) + '</div></div>' +
           '</div>' +
-          '<div class="alert-bar"><span>&#128276; Yangi buyurtma kelsa ovoz chalinadi. Sahifani ochiq qoldiring.</span><button type="button" class="alert-test" data-action="test-sound">Ovozni sinash</button></div>' +
-        '</div>' +
-        '<div class="card">' +
-          '<h4 class="section-title">Yangi buyurtmalar (' + activeOrders.length + ')</h4>' +
-          ordersHtml +
+          '<p class="muted-note" style="margin-top:10px;">Zakazlarni ' + escapeHtml(COURIER.name) + ' qabul qiladi, tayyorlaydi va yetkazadi. Sizning vazifangiz — mahsulotlarni joylash va narx/qoldiqni yangilab turish.</p>' +
         '</div>' +
         '<div class="card">' +
           '<h4 class="section-title">' + (sf.editId ? "Mahsulotni tahrirlash" : "Yangi mahsulot qo‘shish") + '</h4>' +
@@ -3100,7 +3152,9 @@
           btn = '<div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--danger);">&#10005; Buyurtma bekor qilingan</div>';
         } else if (ord.stageIndex === 0) {
           btn = '<button type="button" class="primary-btn" data-action="courier-accept" data-oid="' + escapeHtml(ord.id) + '">Qabul qilish</button>';
-        } else if (ord.stageIndex < 3) {
+        } else if (ord.stageIndex === 1) {
+          btn = '<button type="button" class="primary-btn" data-action="courier-prepare" data-oid="' + escapeHtml(ord.id) + '">Tayyorlanmoqda</button>';
+        } else if (ord.stageIndex === 2) {
           btn = '<button type="button" class="primary-btn" data-action="courier-onway" data-oid="' + escapeHtml(ord.id) + '">Yo‘lga chiqdim (Yetkazilmoqda)</button>';
         } else if (ord.stageIndex === 3) {
           btn = '<button type="button" class="primary-btn" data-action="courier-deliver" data-oid="' + escapeHtml(ord.id) + '">Yetkazildi (Topshirildi)</button>';
@@ -3134,7 +3188,7 @@
       '<div>' +
         '<div class="card">' +
           '<div class="section-title">' +
-            '<span>&#128757; ' + escapeHtml(staff.label) + '</span>' +
+            '<span>' + escapeHtml(staff.label) + '</span>' +
             '<button type="button" class="hdr-btn" data-action="lock-admin">Chiqish</button>' +
           '</div>' +
           '<div class="stat-grid" style="margin-bottom:0;">' +
@@ -3167,7 +3221,7 @@
     for (var r = 0; r < roles.length; r++) {
       var arr = cfg[roles[r][0]];
       for (var j = 0; j < arr.length; j++) {
-        rows += '<div class="tg-row"><span>' + (roles[r][0] === "courier" ? "&#128757;" : "&#128737;&#65039;") + ' ' + escapeHtml(cfg.names[arr[j]] || arr[j]) + ' <small>(' + roles[r][1] + ' &bull; ' + escapeHtml(arr[j]) + ')</small></span>' +
+        rows += '<div class="tg-row"><span>' + (roles[r][0] === "courier" ? "" : "&#128737;&#65039; ") + escapeHtml(cfg.names[arr[j]] || arr[j]) + ' <small>(' + roles[r][1] + ' &bull; ' + escapeHtml(arr[j]) + ')</small></span>' +
           '<button type="button" class="danger-btn" data-action="tg-remove" data-role="' + roles[r][0] + '" data-chat="' + escapeHtml(arr[j]) + '">O‘chirish</button></div>';
       }
     }
@@ -3620,7 +3674,10 @@
   function doLogin() {
     if (busy) return;
     var L = ui.login;
-    var p = CLOUD ? backend.login(L.email, L.pwInput) : backend.login(L.selectedRole, L.pwInput);
+    if (!String(L.pwInput || "").trim()) { showToast("Parolni kiriting."); return; }
+    var chosen = staffLoginById(L.selectedRole) || staffLoginById("courier");
+    if (CLOUD) loginExpect = chosen.id;
+    var p = CLOUD ? backend.login(chosen.email, L.pwInput) : backend.login(L.selectedRole, L.pwInput);
     if (CLOUD) justLoggedIn = true;
     run(p).then(function () {
       ui.login.pwInput = "";
@@ -3745,7 +3802,7 @@
         for (var u = 0; u < targets.length; u++) if (uniq.indexOf(String(targets[u])) === -1) uniq.push(String(targets[u]));
         var photo = "";
         for (var ph = 0; ph < sn.items.length && !photo; ph++) photo = sn.items[ph].img || "";
-        var openUrl = String(TELEGRAM.siteUrl || "").replace(/\/?$/, "/") + "?panel=1" + (sn.orderId ? "&order=" + encodeURIComponent(sn.orderId) : "");
+        var openUrl = String(TELEGRAM.siteUrl || "").replace(/\/?$/, "/") + "?panel=1&rol=courier" + (sn.orderId ? "&order=" + encodeURIComponent(sn.orderId) : "");
         tgSend(uniq, text, {
           photo: photo,
           markupFor: function (chatId) {
@@ -4064,10 +4121,10 @@
         if (sOrd) backend.addAudit(sOrd.orderNumber + ": " + STAGES[sTarget]);
       }, function () {});
       return;
-    } else if (action === "courier-accept" || action === "courier-onway" || action === "courier-deliver") {
-      var target = action === "courier-accept" ? 1 : (action === "courier-onway" ? 3 : 4);
+    } else if (action === "courier-accept" || action === "courier-prepare" || action === "courier-onway" || action === "courier-deliver") {
+      var target = action === "courier-accept" ? 1 : (action === "courier-prepare" ? 2 : (action === "courier-onway" ? 3 : 4));
       var co = orderById(oid);
-      var msg = action === "courier-accept" ? "Buyurtma qabul qilindi!" : (action === "courier-onway" ? "Status: Yo‘lda / Yetkazilmoqda" : "Buyurtma muvaffaqiyatli topshirildi!");
+      var msg = action === "courier-accept" ? "Buyurtma qabul qilindi!" : (action === "courier-prepare" ? "Status: Tayyorlanmoqda" : (action === "courier-onway" ? "Status: Yo‘lda / Yetkazilmoqda" : "Buyurtma muvaffaqiyatli topshirildi!"));
       run(backend.setStage(oid, target), msg).then(function () {
         if (co) backend.addAudit(co.orderNumber + ": " + STAGES[target]);
       }, function () {});
