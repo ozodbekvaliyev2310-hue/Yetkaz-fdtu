@@ -1,0 +1,3315 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#065f46" />
+  <title>YETKAZ — FDTU Tezkor Yetkazib Berish</title>
+  <meta name="description" content="YETKAZ — Farg‘ona davlat texnika universiteti (FDTU) kampusi bo‘ylab do‘kon va oshxonalardan bepul yetkazib berish. Milliy food, Eco talaba." />
+  <meta property="og:title" content="YETKAZ — FDTU tezkor yetkazib berish" />
+  <meta property="og:description" content="Buyurtma bering — yotoqxonangizgacha yetkazamiz. Yetkazish 0 so‘m." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23065f46%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22900%22%3EY%3C/text%3E%3C/svg%3E" />
+  <style>
+    /* Asosiy ranglar va mobil-birinchi ilova o'zgaruvchilari */
+    :root {
+      --green-950: #022c22;
+      --green-900: #064e3b;
+      --green-800: #065f46;
+      --green-700: #047857;
+      --green-600: #059669;
+      --green-500: #10b981;
+      --green-100: #d1fae5;
+      --green-50: #ecfdf5;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f4f6f8;
+      --white: #ffffff;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+    }
+
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    button, [data-action] {
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Asosiy mobil konteyner */
+    #app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 1. Kirish (Welcome) ekrani */
+    .welcome-screen {
+      min-height: 100dvh;
+      background: linear-gradient(162deg, #064e3b 0%, #065f46 52%, #047857 100%);
+      color: #ffffff;
+      padding: calc(16px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .w-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .w-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #d1fae5;
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+    .w-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .w-slogan {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #a7f3d0;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    .w-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      margin: 0;
+    }
+    .w-bolt {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.38);
+    }
+    .w-sub {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #ecfdf5;
+    }
+    .w-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .campus-card {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 34px rgba(2, 44, 34, 0.34);
+    }
+    .campus-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+    .badge-active {
+      background: var(--green-50);
+      color: var(--green-800);
+      border: 1px solid var(--green-100);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .badge-eta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-700);
+    }
+    .campus-title {
+      font-size: 18.5px;
+      font-weight: 900;
+      margin: 0 0 4px;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .campus-addr {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .campus-cta {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(5, 150, 105, 0.28);
+      position: relative;
+      z-index: 2;
+    }
+    .campus-soon {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 14px 16px;
+      color: #ffffff;
+      backdrop-filter: blur(6px);
+    }
+    .soon-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      color: #a7f3d0;
+    }
+    .partner-box {
+      background: rgba(2, 44, 34, 0.55);
+      border: 1px solid rgba(167, 243, 208, 0.24);
+      border-radius: 18px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .partner-text {
+      font-size: 13px;
+      color: #ecfdf5;
+      margin: 0 0 8px;
+      line-height: 1.42;
+    }
+    .partner-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: var(--green-900);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 9px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+    }
+
+    /* Yuqori ilova sarlavhasi (Header) */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hdr-btn {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hdr-admin-btn {
+      border: none;
+      background: #064e3b;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8.5px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(6, 78, 59, 0.18);
+    }
+    .hdr-center {
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+    .hdr-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green-600);
+    }
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px 112px;
+      background: #ffffff;
+    }
+
+    /* 2. Pure-White Do'kon tanlash kartalari (demo rasmlarsiz) */
+    .chooser-wrap {
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .chooser-head {
+      padding: 0 2px;
+    }
+    .chooser-head h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+    }
+    .chooser-head p {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .store-card {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .store-card:active {
+      transform: scale(0.988);
+      border-color: #10b981;
+    }
+    .store-card-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .store-white-pill {
+      background: var(--green-50);
+      color: var(--green-800);
+      border: 1px solid var(--green-100);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .store-eta-pill {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .store-name {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+    .store-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #475569;
+      font-weight: 500;
+    }
+    .store-enter-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.24);
+    }
+
+    /* Umumiy kartalar, formalar va tugmalar */
+    .card {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .section-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      letter-spacing: -0.01em;
+    }
+    .muted-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .text-input, .select-input {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 16px !important;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+    }
+    .text-input:focus, .select-input:focus {
+      border-color: var(--green-600);
+    }
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.22);
+    }
+    .secondary-btn {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 11px 14px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .danger-btn {
+      border: 1px solid #fecaca;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .pills-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .pills-row::-webkit-scrollbar {
+      display: none;
+    }
+    .pill-btn {
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.active {
+      background: var(--green-800);
+      border-color: var(--green-800);
+      color: #ffffff;
+    }
+
+    /* Katalog mahsulotlari */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .prod-card {
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .prod-img {
+      width: 100%;
+      height: 122px;
+      object-fit: cover;
+      background: #f1f5f9;
+      display: block;
+    }
+    .prod-body {
+      padding: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .prod-name {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .prod-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .old-price {
+      font-size: 11.5px;
+      color: #94a3b8;
+      text-decoration: line-through;
+      display: block;
+    }
+    .new-price {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--green-700);
+    }
+    .add-btn {
+      width: 100%;
+      border-radius: 11px;
+      background: var(--green-50);
+      color: var(--green-800);
+      border: 1px solid var(--green-100);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--green-50);
+      border: 1px solid var(--green-100);
+      border-radius: 11px;
+      padding: 3px;
+    }
+    .step-btn {
+      width: 30px;
+      height: 28px;
+      border: none;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--green-900);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .step-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--green-900);
+      padding: 0 6px;
+    }
+
+    /* Manzil tanlash */
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .zone-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .zone-grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .zone-btn {
+      border: 1.5px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .zone-btn.active {
+      background: var(--green-50);
+      border-color: var(--green-600);
+      color: var(--green-900);
+      font-weight: 800;
+    }
+
+    /* Buyurtma va kuryer kartochkalari */
+    .order-card {
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .status-badge {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--green-50);
+      color: var(--green-800);
+      border: 1px solid var(--green-100);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .courier-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--green-50);
+      border: 1px solid var(--green-100);
+      border-radius: 15px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .call-link {
+      background: var(--green-700);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    /* Boshqaruv markazi */
+    .role-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      background: #ffffff;
+    }
+    .role-option.active {
+      border-color: #059669;
+      background: #ecfdf5;
+    }
+    .role-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .role-option.active .radio-dot {
+      border-color: #065f46;
+    }
+    .role-option.active .radio-dot::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #065f46;
+    }
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-eye {
+      position: absolute;
+      right: 10px;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--green-900);
+      margin-top: 2px;
+    }
+    .info-banner {
+      background: var(--amber-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    /* Kuryer, Kuzatish va Admin buyurtma tarkibi (rasmi bilan) */
+    .courier-items-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .courier-item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .courier-item-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .courier-item-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+      display: block;
+    }
+    .courier-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .courier-item-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+    .courier-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .courier-cat-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+    }
+    .courier-qty-badge {
+      background: var(--green-50);
+      border: 1px solid var(--green-100);
+      color: var(--green-900);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    /* Suzuvchi savat va pastki navigatsiya */
+    .floating-cart {
+      position: fixed;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 452px;
+      z-index: 25;
+      background: var(--green-800);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 24px rgba(6, 78, 59, 0.3);
+      cursor: pointer;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 8px;
+    }
+    .nav-btn {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 10.5px 8px;
+      border-radius: 13px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .nav-btn.active {
+      background: var(--green-50);
+      border-color: var(--green-600);
+      color: var(--green-900);
+    }
+    .nav-btn.track-live {
+      color: #047857;
+      border-color: #6ee7b7;
+      background: #ecfdf5;
+    }
+    .toast-bar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 13px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* ===== Yakuniy sayqal qatlami (dizayn tizimi) ===== */
+    :root {
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 2px 6px rgba(15, 23, 42, 0.06), 0 14px 30px rgba(15, 23, 42, 0.09);
+      --shadow-brand: 0 10px 22px rgba(5, 150, 105, 0.30);
+      --grad-brand: linear-gradient(135deg, #10b981 0%, #059669 45%, #047857 100%);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html, body { background: #eef3f1; }
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    @media (min-width: 520px) {
+      body {
+        background:
+          radial-gradient(900px 520px at 12% -8%, #bbf7d0 0%, transparent 60%),
+          radial-gradient(800px 480px at 105% 105%, #a7f3d0 0%, transparent 55%),
+          #eaf2ee;
+      }
+      #app { box-shadow: 0 40px 90px rgba(6, 78, 59, 0.22), 0 0 0 1px rgba(6, 78, 59, 0.06); }
+    }
+    ::selection { background: #a7f3d0; color: #022c22; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(16, 185, 129, 0.45);
+      outline-offset: 2px;
+    }
+    button { transition: transform 0.14s var(--ease), box-shadow 0.18s var(--ease), background-color 0.18s, border-color 0.18s, opacity 0.18s; }
+    button:active:not(:disabled) { transform: scale(0.972); }
+    button:disabled { cursor: not-allowed; }
+
+    /* Kirish ekrani */
+    .welcome-screen {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(420px 300px at 105% -4%, rgba(52, 211, 153, 0.42) 0%, transparent 62%),
+        radial-gradient(380px 320px at -12% 52%, rgba(16, 185, 129, 0.30) 0%, transparent 62%),
+        linear-gradient(162deg, #064e3b 0%, #065f46 52%, #047857 100%);
+    }
+    .welcome-screen::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: 118px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(167, 243, 208, 0.22);
+      box-shadow: 0 0 0 28px rgba(167, 243, 208, 0.05), 0 0 0 58px rgba(167, 243, 208, 0.035);
+      pointer-events: none;
+    }
+    .welcome-screen > * { position: relative; z-index: 1; }
+    .w-brand { font-size: 46px; gap: 13px; }
+    .w-bolt { width: 52px; height: 52px; border-radius: 16px; font-size: 27px; box-shadow: 0 12px 26px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .w-sub { font-size: 14.5px; max-width: 34ch; opacity: 0.96; }
+    .campus-card { border-radius: 24px; box-shadow: 0 22px 44px rgba(2, 44, 34, 0.42); }
+    .campus-cta, .store-enter-btn, .primary-btn {
+      background: var(--grad-brand);
+      box-shadow: var(--shadow-brand), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      letter-spacing: 0.005em;
+    }
+    .campus-cta { padding: 15px 16px; border-radius: 15px; }
+    .partner-link a, .partner-box a { transition: transform 0.14s var(--ease); }
+
+    /* Sarlavha */
+    .top-header {
+      padding: calc(9px + env(safe-area-inset-top)) 12px 9px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(1.6) blur(16px);
+      -webkit-backdrop-filter: saturate(1.6) blur(16px);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .hdr-btn { background: #ffffff; border-color: #dbe3ea; border-radius: 13px; padding: 8px 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+    .hdr-title { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 900; letter-spacing: -0.015em; }
+    .hdr-bolt { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 3px; border-radius: 7px; background: var(--grad-brand); font-size: 11px; box-shadow: 0 3px 8px rgba(5, 150, 105, 0.35); }
+    .hdr-dot { color: #94a3b8; }
+    .hdr-sub { margin-top: 1px; font-size: 10.5px; letter-spacing: 0.02em; }
+    .hdr-admin-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #f0fdf4; color: var(--green-800);
+      border: 1px solid var(--green-100);
+      box-shadow: none; padding: 8px 11px; font-size: 12.5px;
+    }
+    .hdr-admin-btn .ico { opacity: 0.85; }
+
+    /* Sahifa va kartalar */
+    .main-scroll { padding: 16px 14px 116px; background: linear-gradient(180deg, #ffffff 0%, #f8fbfa 100%); }
+    .card { border-radius: 22px; padding: 16px; border-color: rgba(226, 232, 240, 0.95); box-shadow: var(--shadow-sm); }
+    .section-title { font-size: 17px; }
+    .chooser-head h2 { font-size: 24px; }
+    .store-card { border-radius: 24px; border: 1px solid #e3eae7; box-shadow: var(--shadow-sm); padding: 17px; }
+    .store-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--grad-brand); }
+    .store-card:active { box-shadow: var(--shadow-md); }
+    .store-name { font-size: 21px; }
+    .store-enter-btn { padding: 14px 16px; border-radius: 15px; }
+
+    /* Shakllar */
+    .text-input, .select-input {
+      border: 1.5px solid #d5dde5; border-radius: 14px; padding: 12px 14px; background: #fbfdfc;
+      transition: border-color 0.18s, box-shadow 0.18s, background-color 0.18s;
+    }
+    .text-input::placeholder { color: #94a3b8; }
+    .text-input:focus, .select-input:focus { border-color: var(--green-600); background: #ffffff; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16); outline: none; }
+    input[type="file"] { font-size: 13px !important; width: 100%; color: var(--muted); }
+    input[type="file"]::file-selector-button {
+      border: 1px solid var(--green-100); background: var(--green-50); color: var(--green-800);
+      font-weight: 800; font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-right: 10px; cursor: pointer;
+    }
+    .primary-btn { border-radius: 15px; padding: 14px 16px; }
+    .primary-btn:disabled { background: #cbd5e1; box-shadow: none; color: #f8fafc; }
+    .secondary-btn { border-radius: 14px; border-color: #d5dde5; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .danger-btn { border-radius: 11px; }
+
+    /* Toifa tugmalari */
+    .pills-row { scroll-snap-type: x proximity; padding-right: 14px; }
+    .pill-btn { scroll-snap-align: start; border-color: #dbe3ea; padding: 8px 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .pill-btn.active { background: var(--grad-brand); border-color: transparent; color: #fff; box-shadow: var(--shadow-brand); }
+
+    /* Mahsulot kartalari */
+    .prod-grid { gap: 12px; }
+    .prod-card { border-radius: 20px; border-color: #e6ecef; box-shadow: var(--shadow-sm); transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease); }
+    .prod-card:active { box-shadow: var(--shadow-md); }
+    .prod-img { height: 118px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); }
+    .prod-body { padding: 11px 11px 12px; gap: 8px; }
+    .prod-meta { font-size: 11px; letter-spacing: 0.01em; }
+    .prod-name { font-size: 14.5px; letter-spacing: -0.01em; }
+    .new-price { font-size: 16px; letter-spacing: -0.015em; }
+    .old-price { font-size: 11.5px; }
+    .add-btn { background: var(--grad-brand); color: #fff; border: none; border-radius: 12px; padding: 10px 8px; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.26); }
+    .add-btn:disabled { background: #eef2f6; color: #94a3b8; box-shadow: none; opacity: 1 !important; }
+    .stepper { border-radius: 12px; padding: 3px; background: var(--green-50); }
+    .step-btn { width: 36px; height: 32px; border-radius: 9px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); font-size: 18px; }
+
+    /* Buyurtma va kuryer bloklari */
+    .order-card { border-radius: 22px; box-shadow: var(--shadow-sm); }
+    .status-badge { letter-spacing: 0.01em; }
+    .stat-card { border-radius: 16px; background: linear-gradient(180deg, #ffffff, #f6faf8); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .stat-val { letter-spacing: -0.02em; }
+    .courier-items-box { border-radius: 16px; }
+    .courier-item-thumb { border-radius: 12px; }
+    .role-option { border-radius: 16px; transition: border-color 0.18s, background-color 0.18s, box-shadow 0.18s; }
+    .info-banner { border-radius: 14px; }
+
+    /* Suzuvchi savat va pastki menyu */
+    .floating-cart {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 60%, #047857 100%);
+      border-radius: 18px; padding: 14px 18px;
+      box-shadow: 0 14px 30px rgba(6, 78, 59, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .bottom-nav {
+      gap: 6px; padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: saturate(1.6) blur(16px);
+      -webkit-backdrop-filter: saturate(1.6) blur(16px);
+      border-top: 1px solid rgba(203, 213, 225, 0.55);
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border: none; background: transparent; color: #64748b;
+      font-size: 11.5px; font-weight: 800; padding: 7px 6px; border-radius: 14px;
+    }
+    .nav-btn .ico { stroke-width: 2; }
+    .nav-btn.active { background: var(--green-50); color: var(--green-800); box-shadow: inset 0 0 0 1px var(--green-100); }
+    .nav-btn.track-live { color: #047857; background: #ecfdf5; box-shadow: inset 0 0 0 1px #a7f3d0; }
+    .nav-btn.track-live .ico { animation: ytk-pulse 1.8s ease-in-out infinite; }
+    .nav-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; margin-left: 3px;
+      border-radius: 999px; background: #059669; color: #fff; font-size: 10.5px; font-weight: 900; vertical-align: 1px;
+    }
+    @keyframes ytk-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.14); opacity: 0.75; } }
+
+    /* Xabar (toast): sarlavha ostida, tugmalarni yopmaydi */
+    .toast-bar {
+      top: calc(64px + env(safe-area-inset-top));
+      max-width: min(92%, 420px);
+      border-radius: 14px; padding: 11px 16px;
+      background: rgba(15, 23, 42, 0.94);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.32);
+      backdrop-filter: blur(8px);
+    }
+
+    .w-slogan { color: #bbf7d0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
+    .w-brand, .w-sub { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4); }
+    .w-tag, .w-close { background: rgba(2, 44, 34, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    /* FDTU kartasi: fotosurat kartaning o'zida fon */
+    .campus-card {
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      min-height: 292px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #ffffff;
+      padding: 16px;
+      background:
+        linear-gradient(180deg, rgba(2, 44, 34, 0.30) 0%, rgba(2, 44, 34, 0) 30%, rgba(2, 36, 28, 0.72) 62%, rgba(2, 30, 24, 0.95) 100%),
+        url("fdtu.jpg") 50% 0 / cover no-repeat,
+        #064e3b;
+      transition: transform 0.18s var(--ease);
+      animation: ytk-card-glow 2.6s ease-in-out infinite;
+    }
+    .campus-card .campus-badges { position: absolute; top: 14px; left: 14px; right: 14px; margin: 0; }
+    .campus-card .badge-active { background: rgba(255, 255, 255, 0.94); }
+    .campus-card .badge-eta { background: rgba(2, 44, 34, 0.62); color: #d1fae5; padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .campus-card .campus-title { color: #ffffff; font-size: 20px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+    .campus-card .campus-addr { color: #d1fae5; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
+    .campus-card:active { transform: scale(0.985); }
+    @keyframes ytk-card-glow {
+      0%, 100% { box-shadow: 0 22px 44px rgba(2, 44, 34, 0.42), 0 0 0 0 rgba(52, 211, 153, 0.55); }
+      50% { box-shadow: 0 22px 44px rgba(2, 44, 34, 0.42), 0 0 0 7px rgba(52, 211, 153, 0); }
+    }
+    .campus-soon, .partner-box { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(2, 44, 34, 0.52); }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Dastlabki render: HTML yuklanishi bilan darhol ekranda ko'rinadi -->
+  <div id="app">
+    <div class="welcome-screen" id="welcome-screen">
+      <div>
+        <div class="w-top">
+          <span class="w-tag">FDTU &bull; 0 so&#8216;m yetkazish</span>
+          <button type="button" class="w-close" data-action="reset-welcome" aria-label="Yopish">&#10005;</button>
+        </div>
+        <div class="w-hero">
+          <div class="w-slogan">HAR BUYURTMA O&#8216;Z MANZILIDA.</div>
+          <h1 class="w-brand"><span class="w-bolt">&#9889;</span> YETKAZ</h1>
+          <p class="w-sub">Buyurtma bering &mdash; biz yetkazamiz! Farg&#8216;ona davlat texnika universiteti (FDTU) hududi bo&#8216;ylab tezkor va bepul yetkazib berish.</p>
+        </div>
+      </div>
+      <div class="w-cards">
+        <div class="campus-card" data-action="enter-campus" role="button" aria-label="Farg‘ona davlat texnika universitetiga kirish">
+          <div class="campus-badges">
+            <span class="badge-active">FAOL &bull; 1/6</span>
+            <span class="badge-eta">5&ndash;10 daqiqada yetib boradi</span>
+          </div>
+          <h2 class="campus-title">Farg&#8216;ona davlat texnika universiteti</h2>
+          <p class="campus-addr">Farg&#8216;ona shahri, Farg&#8216;ona ko&#8216;chasi, 86-uy &bull; Yetkazish: 0 so&#8216;m</p>
+          <button type="button" class="campus-cta" id="initial-enter-btn" data-action="enter-campus">Do&#8216;konlarga o&#8216;tish &rarr; Kirish</button>
+        </div>
+        <div class="campus-soon">
+          <span class="soon-pill">Tez kunda</span>
+          <div style="font-size:16px; font-weight:800;">Farg&#8216;ona davlat universiteti</div>
+          <div style="font-size:12px; color:#d1fae5; margin-top:2px;">Tez kunda ishga tushiriladi</div>
+        </div>
+      </div>
+      <div class="partner-box">
+        <p class="partner-text">Agarda do&#8216;koningiz bo&#8216;lsa, platformaga ulab beramiz.<br/>Hamkorlik va aloqa uchun:</p>
+        <a class="partner-link" href="https://t.me/ozodbekvaliyevv" target="_blank" rel="noopener noreferrer">@ozodbekvaliyevv</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+     SOZLAMALAR — faqat shu qismni o'zgartirasiz
+     ===================================================================== */
+
+  /* Firebase loyihangizdan olingan sozlamalar (yo'riqnomaga qarang).
+     Bo'sh qolsa, ilova DEMO rejimda ishlaydi: ma'lumot faqat shu qurilmada saqlanadi. */
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBzvM7YUsK0T2Tv-AJ45QoF5bKHziTmmsU",
+    authDomain: "yetkaz-fdtu-53c5e.firebaseapp.com",
+    projectId: "yetkaz-fdtu-53c5e",
+    storageBucket: "yetkaz-fdtu-53c5e.firebasestorage.app",
+    messagingSenderId: "657718010001",
+    appId: "1:657718010001:web:213c969558c0b3c00c1f30"
+  };
+
+  var SUPPORT_PHONE = "+998 70 040 79 00";
+  var COURIER = { name: "Abdulaziz", phone: "+998 77 600 76 17" };
+
+  /* Yangi do'kon qo'shish uchun shu ro'yxatga bitta qator qo'shing.
+     id — lotin harflarida, bo'sh joysiz (masalan: "kafe_lazzat"). */
+  var STORES = [
+    { id: "milliy", name: "Milliy food", desc: "Lavash, hot-dog, somsa, gamburger, osh va milliy taomlar" },
+    { id: "eco", name: "Eco talaba", desc: "Semichka, kola, fanta, ichimliklar va kundalik magazin mahsulotlari" }
+  ];
+
+  /* Faqat DEMO rejimda ishlatiladi. Firebase ulanganda login email va parol bilan bo'ladi. */
+  var DEMO_PASSWORDS = {
+    seller: "Ytk@Sotuvchi#9482!",
+    courier: "Ytk@Kuryer#6319$",
+    admin: "Ytk@Admin#7504&"
+  };
+
+  var FIREBASE_VERSION = "10.12.2";
+
+  /* ===================================================================== */
+
+  var CLOUD = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+
+  /* Xavfsiz xotira (localStorage + zaxira Map) */
+  var memoryStore = new Map();
+  function safeGet(key) {
+    try {
+      var v = window.localStorage.getItem(key);
+      if (v !== null) return v;
+    } catch (e) {}
+    return memoryStore.has(key) ? memoryStore.get(key) : null;
+  }
+  function safeSet(key, val) {
+    var strVal = String(val);
+    memoryStore.set(key, strVal);
+    try {
+      window.localStorage.setItem(key, strVal);
+    } catch (e) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatSom(num) {
+    var n = Math.round(Number(num) || 0);
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+  }
+
+  function formatUzPhone(rawValue) {
+    var digits = String(rawValue || "").replace(/\D/g, "");
+    if (digits.indexOf("998") === 0) digits = digits.slice(3);
+    digits = digits.slice(0, 9);
+    var formatted = "+998 ";
+    if (digits.length > 0) formatted += digits.slice(0, 2);
+    if (digits.length > 2) formatted += " " + digits.slice(2, 5);
+    if (digits.length > 5) formatted += " " + digits.slice(5, 7);
+    if (digits.length > 7) formatted += " " + digits.slice(7, 9);
+    return formatted;
+  }
+
+  function getUzPhoneLocalDigits(phoneStr) {
+    var digits = String(phoneStr || "").replace(/\D/g, "");
+    if (digits.indexOf("998") === 0) digits = digits.slice(3);
+    return digits.slice(0, 9);
+  }
+
+  function telHref(phone) {
+    return "tel:+" + String(phone || "").replace(/\D/g, "");
+  }
+
+  var ICON = {
+    lock: '<svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    shop: '<svg class="ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0A2.67 2.67 0 0 0 20 9"/><path d="M5 12v8h14v-8"/></svg>',
+    cart: '<svg class="ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></svg>',
+    pin: '<svg class="ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+  };
+
+  function pickProductVisual(label, cat) {
+    var t = (String(label || "") + " " + String(cat || "")).toLowerCase();
+    var map = [
+      [/burger|gamburger/, "\uD83C\uDF54", "#fef3c7", "#fde68a"],
+      [/lavash|shaurma|doner|kebab/, "\uD83C\uDF2F", "#ffedd5", "#fed7aa"],
+      [/hot-?dog/, "\uD83C\uDF2D", "#fee2e2", "#fecaca"],
+      [/pizza|pitsa/, "\uD83C\uDF55", "#fee2e2", "#fecaca"],
+      [/somsa|non|patir|bulochka|pirog|kruasan/, "\uD83E\uDD50", "#ffedd5", "#fed7aa"],
+      [/osh|palov|plov|guruch/, "\uD83C\uDF5A", "#fef9c3", "#fde68a"],
+      [/kartoshka|fri|chips/, "\uD83C\uDF5F", "#fef9c3", "#fde68a"],
+      [/kola|fanta|sprite|pepsi|gazlangan|limonad|ichimlik/, "\uD83E\uDD64", "#dbeafe", "#bfdbfe"],
+      [/choy|kofe|coffee|tea/, "\u2615", "#f5f5f4", "#e7e5e4"],
+      [/suv|water/, "\uD83D\uDCA7", "#e0f2fe", "#bae6fd"],
+      [/sok|juice|sharbat/, "\uD83E\uDDC3", "#ffedd5", "#fed7aa"],
+      [/shokolad|tort|pechenye|desert|shirinlik|konfet/, "\uD83C\uDF70", "#fce7f3", "#fbcfe8"],
+      [/fast|taom|ovqat|sho'rva|shorva|sho\u2018rva/, "\uD83C\uDF7D\uFE0F", "#dcfce7", "#bbf7d0"]
+    ];
+    for (var i = 0; i < map.length; i++) {
+      if (map[i][0].test(t)) return { e: map[i][1], a: map[i][2], b: map[i][3] };
+    }
+    return { e: "\uD83D\uDECD\uFE0F", a: "#d1fae5", b: "#a7f3d0" };
+  }
+
+  function buildProductFallbackSvg(label, cat) {
+    var v = pickProductVisual(label, cat);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + v.a + '"/><stop offset="1" stop-color="' + v.b + '"/></linearGradient></defs>' +
+      '<rect width="320" height="220" fill="url(#g)"/>' +
+      '<circle cx="262" cy="30" r="64" fill="#ffffff" fill-opacity="0.35"/>' +
+      '<circle cx="40" cy="206" r="52" fill="#ffffff" fill-opacity="0.28"/>' +
+      '<text x="160" y="128" text-anchor="middle" font-size="84">' + v.e + '</text>' +
+      '</svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function findStore(id) {
+    for (var i = 0; i < STORES.length; i++) {
+      if (STORES[i].id === id) return STORES[i];
+    }
+    return null;
+  }
+  function storeName(id) {
+    var s = findStore(id);
+    return s ? s.name : String(id || "");
+  }
+  function storeNumbered(id) {
+    for (var i = 0; i < STORES.length; i++) {
+      if (STORES[i].id === id) return (i + 1) + ". " + STORES[i].name;
+    }
+    return storeName(id);
+  }
+
+  function tsMs(v) {
+    if (!v) return 0;
+    if (typeof v === "number") return v;
+    if (typeof v.toMillis === "function") return v.toMillis();
+    return 0;
+  }
+  function hhmm(ms) {
+    if (!ms) return "--:--";
+    var d = new Date(ms);
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+
+  var CATEGORIES = ["Barchasi", "Taomlar", "Fast-Food", "Ichimliklar / Suv", "Shirinliklar", "Oziq-ovqat", "Boshqalar"];
+
+  var ZONES = {
+    ttj: ["1-TTJ", "2-TTJ", "3-TTJ", "4-TTJ", "5-TTJ", "6-TTJ"],
+    dxsh: ["7-DXSH", "8-DXSH", "9-DXSH", "10-DXSH"],
+    campus: ["Kutubxona", "FDTU Bosh bino (86-uy)"],
+    renesans: ["2-bino Renesans", "3-bino Renesans", "4-bino Renesans"]
+  };
+
+  var STAGES = ["Yangi", "Qabul qilindi", "Tayyorlanmoqda", "Yo‘lda / Yetkazilmoqda", "Yetkazildi"];
+
+  var ROLE_LABELS = { seller: "Sotuvchi", courier: "Kuryer", admin: "SUPER_ADMIN" };
+
+  /* ===================== Qurilmadagi (shaxsiy) holat ===================== */
+
+  var UI_KEY = "yetkaz_ui_v5";
+
+  function defaultUi() {
+    return {
+      entered: false,
+      selectedStore: null,
+      activeTab: "home",
+      category: "Barchasi",
+      searchQuery: "",
+      cart: [],
+      checkout: {
+        zoneGroup: "ttj",
+        place: "1-TTJ",
+        room: "",
+        customerName: "",
+        customerPhone: "+998 ",
+        paymentMethod: "Naqd pul"
+      },
+      selectedTrackOrderId: null,
+      myOrderIds: [],
+      ratingDrafts: {},
+      sellerForm: {
+        editId: "",
+        name: "",
+        store: STORES[0].id,
+        category: "Taomlar",
+        oldPrice: "",
+        price: "",
+        stock: "10",
+        img: ""
+      },
+      login: { selectedRole: "seller", email: "", pwInput: "", showPw: false },
+      orderSearch: "",
+      adminSub: "admin"
+    };
+  }
+
+  function normalizeCheckout(c) {
+    if (!c || !ZONES[c.zoneGroup]) {
+      c.zoneGroup = "ttj";
+      c.place = "1-TTJ";
+    } else if (ZONES[c.zoneGroup].indexOf(c.place) === -1) {
+      c.place = ZONES[c.zoneGroup][0];
+    }
+    c.customerPhone = formatUzPhone(c.customerPhone || "+998 ");
+  }
+
+  function loadUi() {
+    var base = defaultUi();
+    var raw = safeGet(UI_KEY);
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          for (var k in base) {
+            if (!Object.prototype.hasOwnProperty.call(parsed, k) || parsed[k] === undefined) continue;
+            if (typeof base[k] === "object" && base[k] !== null && !Array.isArray(base[k])) {
+              for (var sub in parsed[k]) {
+                if (Object.prototype.hasOwnProperty.call(base[k], sub)) base[k][sub] = parsed[k][sub];
+              }
+            } else {
+              base[k] = parsed[k];
+            }
+          }
+        }
+      } catch (e) {}
+    }
+    if (!Array.isArray(base.cart)) base.cart = [];
+    if (!Array.isArray(base.myOrderIds)) base.myOrderIds = [];
+    if (!base.ratingDrafts || typeof base.ratingDrafts !== "object") base.ratingDrafts = {};
+    if (!findStore(base.sellerForm.store)) base.sellerForm.store = STORES[0].id;
+    if (base.selectedStore && !findStore(base.selectedStore)) base.selectedStore = null;
+    base.login.pwInput = "";
+    normalizeCheckout(base.checkout);
+    return base;
+  }
+
+  var ui = loadUi();
+
+  function saveUi() {
+    var copy = JSON.parse(JSON.stringify(ui));
+    copy.login.pwInput = "";
+    safeSet(UI_KEY, JSON.stringify(copy));
+  }
+
+  /* ===================== Umumiy ma'lumot (hamma uchun) ===================== */
+
+  var data = {
+    products: [],
+    orders: [],      // faqat xodimlar uchun: barcha buyurtmalar
+    myOrders: {},    // mijozning o'z buyurtmalari (id bo'yicha)
+    audit: [],
+    ready: false,
+    error: ""
+  };
+  var staff = null;   // { role, store, label }
+  var busy = false;
+  var toastMsg = "";
+  var toastTimer = null;
+
+  function showToast(msg) {
+    toastMsg = msg;
+    render();
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastMsg = "";
+      render();
+    }, 2800);
+  }
+
+  function errText(e) {
+    var code = e && e.code ? String(e.code) : "";
+    if (code.indexOf("permission-denied") !== -1) return "Ruxsat yo‘q. Qayta kiring yoki adminga murojaat qiling.";
+    if (code.indexOf("unavailable") !== -1) return "Internet aloqasi yo‘q. Qayta urinib ko‘ring.";
+    if (code.indexOf("auth/") === 0) return "Email yoki parol noto‘g‘ri.";
+    return (e && e.message) ? e.message : "Xatolik yuz berdi. Qayta urinib ko‘ring.";
+  }
+
+  function run(promise, okMsg) {
+    busy = true;
+    render();
+    return Promise.resolve(promise).then(function (res) {
+      busy = false;
+      if (okMsg) showToast(okMsg); else render();
+      return res;
+    }, function (e) {
+      busy = false;
+      showToast(errText(e));
+      throw e;
+    });
+  }
+
+  function findProduct(id) {
+    for (var i = 0; i < data.products.length; i++) {
+      if (data.products[i].id === id) return data.products[i];
+    }
+    return null;
+  }
+
+  function sortedByTime(list) {
+    return list.slice().sort(function (a, b) {
+      return tsMs(b.createdAt) - tsMs(a.createdAt);
+    });
+  }
+
+  /* ===================== 1) DEMO backend (faqat shu qurilma) ===================== */
+
+  function LocalBackend() {
+    var KEY = "yetkaz_local_db_v1";
+    var db = { products: [], orders: [], audit: [], seq: 0 };
+    var raw = safeGet(KEY);
+    if (raw) {
+      try {
+        var p = JSON.parse(raw);
+        if (p && typeof p === "object") {
+          db.products = Array.isArray(p.products) ? p.products : [];
+          db.orders = Array.isArray(p.orders) ? p.orders : [];
+          db.audit = Array.isArray(p.audit) ? p.audit : [];
+          db.seq = Number(p.seq) || db.orders.length;
+        }
+      } catch (e) {}
+    } else {
+      /* Eski versiyadagi ma'lumotni ko'chirib olish */
+      try {
+        var old = JSON.parse(safeGet("yetkaz_fdtu_state_v4") || "null");
+        if (old && typeof old === "object") {
+          db.products = Array.isArray(old.products) ? old.products : [];
+          db.orders = Array.isArray(old.orders) ? old.orders : [];
+          db.audit = Array.isArray(old.auditLog) ? old.auditLog : [];
+          db.seq = db.orders.length;
+          for (var i = 0; i < db.orders.length; i++) {
+            if (ui.myOrderIds.indexOf(db.orders[i].id) === -1) ui.myOrderIds.push(db.orders[i].id);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persist() {
+      safeSet(KEY, JSON.stringify(db));
+    }
+    function emit() {
+      data.products = db.products.slice();
+      setStaffOrders(staff ? db.orders.slice() : []);
+      data.myOrders = {};
+      for (var i = 0; i < db.orders.length; i++) {
+        if (ui.myOrderIds.indexOf(db.orders[i].id) !== -1) data.myOrders[db.orders[i].id] = db.orders[i];
+      }
+      data.audit = db.audit.slice();
+      data.ready = true;
+      render();
+    }
+    function getOrder(id) {
+      for (var i = 0; i < db.orders.length; i++) {
+        if (db.orders[i].id === id) return db.orders[i];
+      }
+      return null;
+    }
+    function getProd(id) {
+      for (var i = 0; i < db.products.length; i++) {
+        if (db.products[i].id === id) return db.products[i];
+      }
+      return null;
+    }
+    function done(v) {
+      persist();
+      emit();
+      return Promise.resolve(v);
+    }
+
+    return {
+      mode: "local",
+      start: function () { emit(); },
+      refresh: function () { emit(); },
+      login: function (role, pw) {
+        if (DEMO_PASSWORDS[role] && pw === DEMO_PASSWORDS[role]) {
+          staff = { role: role, store: "all", label: ROLE_LABELS[role] };
+          emit();
+          return Promise.resolve();
+        }
+        return Promise.reject(new Error("Parol noto‘g‘ri!"));
+      },
+      logout: function () {
+        staff = null;
+        emit();
+        return Promise.resolve();
+      },
+      placeOrders: function (common, byStore) {
+        var keys = Object.keys(byStore);
+        for (var k = 0; k < keys.length; k++) {
+          var lines = byStore[keys[k]];
+          for (var l = 0; l < lines.length; l++) {
+            var pr = getProd(lines[l].productId);
+            if (!pr) return Promise.reject(new Error("Mahsulot topilmadi."));
+            if ((Number(pr.stock) || 0) < lines[l].qty) return Promise.reject(new Error(pr.name + " omborda yetarli emas."));
+          }
+        }
+        var created = [];
+        for (var s = 0; s < keys.length; s++) {
+          var sKey = keys[s];
+          var items = [];
+          var total = 0;
+          var bucket = byStore[sKey];
+          for (var b = 0; b < bucket.length; b++) {
+            var prod = getProd(bucket[b].productId);
+            var q = bucket[b].qty;
+            prod.stock = (Number(prod.stock) || 0) - q;
+            prod.soldCount = (Number(prod.soldCount) || 0) + q;
+            prod.revenue = (Number(prod.revenue) || 0) + q * (Number(prod.price) || 0);
+            total += q * (Number(prod.price) || 0);
+            items.push({ productId: prod.id, name: prod.name, category: prod.category || "Mahsulot", qty: q, price: Number(prod.price) || 0 });
+          }
+          db.seq += 1;
+          var order = {
+            id: "ord_" + Date.now() + "_" + db.seq,
+            orderNumber: "#YTK-" + (1000 + db.seq),
+            store: sKey,
+            storeLabel: storeName(sKey),
+            items: items,
+            grandTotal: total,
+            addressText: common.addressText,
+            customerName: common.customerName,
+            customerPhone: common.customerPhone,
+            paymentMethod: common.paymentMethod,
+            stageIndex: 0,
+            cancelled: false,
+            rating: 0,
+            createdAt: Date.now()
+          };
+          db.orders.unshift(order);
+          db.audit.unshift({ time: hhmm(Date.now()), text: "Yangi buyurtma: " + order.orderNumber + " (" + order.storeLabel + ") — " + formatSom(total) });
+          created.push(order.id);
+        }
+        if (db.audit.length > 60) db.audit.length = 60;
+        return done(created);
+      },
+      saveProduct: function (p) {
+        if (p.id) {
+          var ex = getProd(p.id);
+          if (ex) {
+            ex.name = p.name; ex.store = p.store; ex.category = p.category;
+            ex.oldPrice = p.oldPrice; ex.price = p.price; ex.stock = p.stock; ex.img = p.img;
+          }
+        } else {
+          db.products.unshift({
+            id: "prod_" + Date.now(),
+            name: p.name, store: p.store, category: p.category,
+            oldPrice: p.oldPrice, price: p.price, stock: p.stock, img: p.img,
+            soldCount: 0, revenue: 0
+          });
+        }
+        return done();
+      },
+      deleteProduct: function (id) {
+        for (var i = 0; i < db.products.length; i++) {
+          if (db.products[i].id === id) {
+            db.products.splice(i, 1);
+            break;
+          }
+        }
+        return done();
+      },
+      setStock: function (id, n) {
+        var pr = getProd(id);
+        if (pr) pr.stock = Math.max(0, n);
+        return done();
+      },
+      setStage: function (id, idx) {
+        var o = getOrder(id);
+        if (o && !o.cancelled && idx > o.stageIndex) o.stageIndex = idx;
+        return done();
+      },
+      cancelOrder: function (id) {
+        var o = getOrder(id);
+        if (o && !o.cancelled) {
+          o.cancelled = true;
+          for (var i = 0; i < o.items.length; i++) {
+            var pr = getProd(o.items[i].productId);
+            if (pr) {
+              pr.stock = (Number(pr.stock) || 0) + o.items[i].qty;
+              pr.soldCount = Math.max(0, (Number(pr.soldCount) || 0) - o.items[i].qty);
+              pr.revenue = Math.max(0, (Number(pr.revenue) || 0) - o.items[i].qty * o.items[i].price);
+            }
+          }
+        }
+        return done();
+      },
+      rateOrder: function (id, r) {
+        var o = getOrder(id);
+        if (o && !o.rating) o.rating = r;
+        return done();
+      },
+      addAudit: function (text) {
+        db.audit.unshift({ time: hhmm(Date.now()), text: text });
+        if (db.audit.length > 60) db.audit.length = 60;
+        persist();
+        emit();
+      }
+    };
+  }
+
+  /* ===================== 2) BULUT backend (Firebase) ===================== */
+
+  function CloudBackend() {
+    var F = null;
+    var fs = null;
+    var auth = null;
+    var staffUnsubs = [];
+    var mineUnsub = null;
+    var uid = null;
+
+    function clearMine() {
+      if (mineUnsub) {
+        try { mineUnsub(); } catch (e) {}
+      }
+      mineUnsub = null;
+      data.myOrders = {};
+    }
+    function watchMine() {
+      clearMine();
+      var q = F.query(F.collection(fs, "orders"), F.where("customerUid", "==", uid), F.limit(30));
+      mineUnsub = F.onSnapshot(q, function (snap) {
+        var m = {};
+        snap.docs.forEach(function (d) { m[d.id] = withId(d); });
+        data.myOrders = m;
+        render();
+      }, function () {});
+    }
+
+    function url(m) {
+      return "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/firebase-" + m + ".js";
+    }
+    function clearStaffSubs() {
+      for (var i = 0; i < staffUnsubs.length; i++) {
+        try { staffUnsubs[i](); } catch (e) {}
+      }
+      staffUnsubs = [];
+    }
+    function withId(d) {
+      var o = d.data();
+      o.id = d.id;
+      return o;
+    }
+    function watchStaff() {
+      clearStaffSubs();
+      var oq = F.query(F.collection(fs, "orders"), F.orderBy("createdAt", "desc"), F.limit(300));
+      staffUnsubs.push(F.onSnapshot(oq, function (snap) {
+        setStaffOrders(snap.docs.map(withId));
+        render();
+      }, function (e) { showToast(errText(e)); }));
+      if (staff && staff.role === "admin") {
+        var aq = F.query(F.collection(fs, "audit"), F.orderBy("at", "desc"), F.limit(60));
+        staffUnsubs.push(F.onSnapshot(aq, function (snap) {
+          data.audit = snap.docs.map(withId);
+          render();
+        }, function () {}));
+      }
+    }
+
+    var api = {
+      mode: "cloud",
+      start: function () {
+        Promise.all([import(url("app")), import(url("firestore")), import(url("auth"))]).then(function (mods) {
+          F = Object.assign({}, mods[0], mods[1], mods[2]);
+          var app = F.initializeApp(FIREBASE_CONFIG);
+          fs = F.getFirestore(app);
+          auth = F.getAuth(app);
+
+          F.onSnapshot(F.collection(fs, "products"), function (snap) {
+            data.products = snap.docs.map(withId).sort(function (a, b) {
+              return tsMs(b.createdAt) - tsMs(a.createdAt);
+            });
+            data.ready = true;
+            data.error = "";
+            render();
+          }, function (e) {
+            data.ready = true;
+            data.error = errText(e);
+            render();
+          });
+
+          api.refresh();
+
+          F.onAuthStateChanged(auth, function (user) {
+            clearStaffSubs();
+            clearMine();
+            data.orders = [];
+            data.audit = [];
+            if (!user) {
+              /* Mijoz uchun yashirin (anonim) hisob: buyurtmalari shu hisobga bog'lanadi */
+              staff = null;
+              uid = null;
+              render();
+              F.signInAnonymously(auth).catch(function () {
+                data.error = "Firebase'da Anonymous kirish yoqilmagan (yo‘riqnoma, 4-qadam).";
+                render();
+              });
+              return;
+            }
+            uid = user.uid;
+            watchMine();
+            if (user.isAnonymous) {
+              staff = null;
+              render();
+              return;
+            }
+            F.getDoc(F.doc(fs, "staff", user.uid)).then(function (s) {
+              if (!s.exists()) {
+                staff = null;
+                F.signOut(auth);
+                showToast("Bu hisobga rol berilmagan. Adminga murojaat qiling.");
+                return;
+              }
+              var sd = s.data();
+              staff = { role: sd.role, store: sd.store || "all", label: sd.name || user.email };
+              watchStaff();
+              render();
+            }, function (e) { showToast(errText(e)); });
+          });
+        }).catch(function () {
+          data.ready = true;
+          data.error = "Serverga ulanib bo‘lmadi. Internetni tekshirib, sahifani yangilang.";
+          render();
+        });
+      },
+      refresh: function () {},
+      login: function (email, pw) {
+        if (!auth) return Promise.reject(new Error("Server hali yuklanmadi."));
+        return F.signInWithEmailAndPassword(auth, String(email || "").trim(), pw);
+      },
+      logout: function () {
+        return auth ? F.signOut(auth) : Promise.resolve();
+      },
+      placeOrders: function (common, byStore) {
+        if (!uid) return Promise.reject(new Error("Server hali tayyor emas. Bir necha soniyadan keyin qayta urinib ko‘ring."));
+        return F.runTransaction(fs, function (tx) {
+          var counterRef = F.doc(fs, "meta", "counter");
+          var limitRef = F.doc(fs, "limits", uid);
+          var keys = Object.keys(byStore);
+          var orderRefs = {};
+          for (var kk = 0; kk < keys.length; kk++) orderRefs[keys[kk]] = F.doc(F.collection(fs, "orders"));
+          var prodRefs = {};
+          var reads = [tx.get(counterRef)];
+          var readIds = [];
+          for (var k = 0; k < keys.length; k++) {
+            var lines = byStore[keys[k]];
+            for (var l = 0; l < lines.length; l++) {
+              var pid = lines[l].productId;
+              if (prodRefs[pid]) continue;
+              prodRefs[pid] = F.doc(fs, "products", pid);
+              readIds.push(pid);
+              reads.push(tx.get(prodRefs[pid]));
+            }
+          }
+          return Promise.all(reads).then(function (snaps) {
+            var cSnap = snaps[0];
+            var seq = cSnap.exists() ? (Number(cSnap.data().seq) || 0) : 0;
+            var prods = {};
+            for (var r = 0; r < readIds.length; r++) {
+              var ps = snaps[r + 1];
+              if (!ps.exists()) throw new Error("Mahsulot topilmadi. Savatni yangilang.");
+              prods[readIds[r]] = ps.data();
+            }
+            var created = [];
+            for (var s = 0; s < keys.length; s++) {
+              var sKey = keys[s];
+              var bucket = byStore[sKey];
+              var items = [];
+              var total = 0;
+              for (var b = 0; b < bucket.length; b++) {
+                var id = bucket[b].productId;
+                var q = bucket[b].qty;
+                var pd = prods[id];
+                var stock = Number(pd.stock) || 0;
+                var price = Number(pd.price) || 0;
+                if (stock < q) throw new Error(pd.name + " omborda yetarli emas (qoldi: " + stock + ").");
+                tx.update(prodRefs[id], {
+                  stock: stock - q,
+                  soldCount: (Number(pd.soldCount) || 0) + q,
+                  revenue: (Number(pd.revenue) || 0) + q * price,
+                  lastOrderId: orderRefs[sKey].id
+                });
+                total += q * price;
+                items.push({ productId: id, name: pd.name, category: pd.category || "Mahsulot", qty: q, price: price });
+              }
+              seq += 1;
+              var ref = orderRefs[sKey];
+              tx.set(ref, {
+                customerUid: uid,
+                orderNumber: "#YTK-" + (1000 + seq),
+                store: sKey,
+                storeLabel: storeName(sKey),
+                items: items,
+                grandTotal: total,
+                addressText: common.addressText,
+                customerName: common.customerName,
+                customerPhone: common.customerPhone,
+                paymentMethod: common.paymentMethod,
+                stageIndex: 0,
+                cancelled: false,
+                rating: 0,
+                createdAt: F.serverTimestamp()
+              });
+              created.push(ref.id);
+            }
+            tx.set(counterRef, { seq: seq });
+            tx.set(limitRef, { last: F.serverTimestamp() });
+            return created;
+          });
+        }).catch(function (e) {
+          if (e && e.code && String(e.code).indexOf("permission-denied") !== -1) {
+            throw new Error("Buyurtmalar orasida 20 soniya kuting va qayta urinib ko‘ring.");
+          }
+          throw e;
+        });
+      },
+      saveProduct: function (p) {
+        var fields = {
+          name: p.name, store: p.store, category: p.category,
+          oldPrice: p.oldPrice, price: p.price, stock: p.stock, img: p.img
+        };
+        if (p.id) return F.updateDoc(F.doc(fs, "products", p.id), fields);
+        fields.soldCount = 0;
+        fields.revenue = 0;
+        fields.createdAt = F.serverTimestamp();
+        return F.addDoc(F.collection(fs, "products"), fields);
+      },
+      deleteProduct: function (id) {
+        return F.deleteDoc(F.doc(fs, "products", id));
+      },
+      setStock: function (id, n) {
+        return F.updateDoc(F.doc(fs, "products", id), { stock: Math.max(0, n) });
+      },
+      setStage: function (id, idx) {
+        /* Ikki xodim bir vaqtda bossa ham status orqaga qaytmasligi uchun */
+        return F.runTransaction(fs, function (tx) {
+          var ref = F.doc(fs, "orders", id);
+          return tx.get(ref).then(function (s) {
+            if (!s.exists()) throw new Error("Buyurtma topilmadi.");
+            var o = s.data();
+            if (o.cancelled) throw new Error("Buyurtma bekor qilingan.");
+            if ((Number(o.stageIndex) || 0) >= idx) return;
+            tx.update(ref, { stageIndex: idx });
+          });
+        });
+      },
+      cancelOrder: function (id) {
+        return F.runTransaction(fs, function (tx) {
+          var oRef = F.doc(fs, "orders", id);
+          return tx.get(oRef).then(function (oSnap) {
+            if (!oSnap.exists()) return;
+            var o = oSnap.data();
+            if (o.cancelled) return;
+            var items = Array.isArray(o.items) ? o.items : [];
+            var refs = items.map(function (it) { return F.doc(fs, "products", it.productId); });
+            return Promise.all(refs.map(function (rf) { return tx.get(rf); })).then(function (snaps) {
+              for (var i = 0; i < snaps.length; i++) {
+                if (!snaps[i].exists()) continue;
+                var pd = snaps[i].data();
+                var q = Number(items[i].qty) || 0;
+                tx.update(refs[i], {
+                  stock: (Number(pd.stock) || 0) + q,
+                  soldCount: Math.max(0, (Number(pd.soldCount) || 0) - q),
+                  revenue: Math.max(0, (Number(pd.revenue) || 0) - q * (Number(items[i].price) || 0))
+                });
+              }
+              tx.update(oRef, { cancelled: true });
+            });
+          });
+        });
+      },
+      rateOrder: function (id, r) {
+        return F.updateDoc(F.doc(fs, "orders", id), { rating: r });
+      },
+      addAudit: function (text) {
+        if (!fs || !staff) return;
+        F.addDoc(F.collection(fs, "audit"), { text: text, by: staff.label, at: F.serverTimestamp() }).catch(function () {});
+      }
+    };
+    return api;
+  }
+
+  var backend = CLOUD ? CloudBackend() : LocalBackend();
+
+  /* ===================== Savat ===================== */
+
+  function getCartCount() {
+    var c = 0;
+    for (var i = 0; i < ui.cart.length; i++) c += Number(ui.cart[i].qty) || 0;
+    return c;
+  }
+  function getCartSubtotal() {
+    var sum = 0;
+    for (var i = 0; i < ui.cart.length; i++) {
+      var prod = findProduct(ui.cart[i].productId);
+      if (prod) sum += (Number(prod.price) || 0) * (Number(ui.cart[i].qty) || 0);
+    }
+    return sum;
+  }
+  function getCartQty(productId) {
+    for (var i = 0; i < ui.cart.length; i++) {
+      if (ui.cart[i].productId === productId) return ui.cart[i].qty;
+    }
+    return 0;
+  }
+  function setCartQty(productId, nextQty) {
+    var prod = findProduct(productId);
+    if (!prod) return;
+    var maxStock = Math.max(0, Number(prod.stock) || 0);
+    var qty = Math.max(0, Math.min(nextQty, maxStock));
+    var foundIdx = -1;
+    for (var i = 0; i < ui.cart.length; i++) {
+      if (ui.cart[i].productId === productId) {
+        foundIdx = i;
+        break;
+      }
+    }
+    if (qty === 0) {
+      if (foundIdx !== -1) ui.cart.splice(foundIdx, 1);
+    } else if (foundIdx !== -1) {
+      ui.cart[foundIdx].qty = qty;
+    } else {
+      ui.cart.push({ productId: productId, qty: qty });
+    }
+  }
+  /* O'chirilgan mahsulotlarni savatdan tozalash */
+  function pruneCart() {
+    if (!data.ready || data.products.length === 0) return;
+    for (var i = ui.cart.length - 1; i >= 0; i--) {
+      if (!findProduct(ui.cart[i].productId)) ui.cart.splice(i, 1);
+    }
+  }
+
+  function buildAddressString() {
+    var c = ui.checkout;
+    var parts = [c.place];
+    if (c.room && c.room.trim()) parts.push(c.room.trim());
+    if (c.zoneGroup === "ttj" || c.zoneGroup === "dxsh") parts.push("Qorovul oldiga");
+    else if (c.zoneGroup === "campus") parts.push("Kirish eshigi oldiga");
+    return parts.join(", ");
+  }
+
+  function myOrdersList() {
+    var list = [];
+    if (CLOUD) {
+      for (var k in data.myOrders) {
+        if (Object.prototype.hasOwnProperty.call(data.myOrders, k)) list.push(data.myOrders[k]);
+      }
+    } else {
+      for (var i = 0; i < ui.myOrderIds.length; i++) {
+        var o = data.myOrders[ui.myOrderIds[i]];
+        if (o) list.push(o);
+      }
+    }
+    return sortedByTime(list);
+  }
+
+  /* ===== Yangi buyurtma ovozi (sotuvchi va kuryer paneli ochiq turganda) ===== */
+  var seenOrderIds = null;
+  var audioCtx = null;
+
+  function beep() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var t = audioCtx.currentTime;
+      [0, 0.22].forEach(function (offset) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, t + offset);
+        gain.gain.exponentialRampToValueAtTime(0.35, t + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + offset);
+        osc.stop(t + offset + 0.2);
+      });
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+  }
+
+  /* Brauzer ovozni faqat birinchi bosishdan keyin ruxsat beradi */
+  document.addEventListener("touchstart", unlockAudio, { passive: true });
+  document.addEventListener("click", unlockAudio, true);
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function relevantForStaff(o) {
+    if (!staff) return false;
+    if (staff.role === "seller") return staff.store === "all" || staff.store === o.store;
+    return true;
+  }
+
+  function setStaffOrders(list) {
+    data.orders = list;
+    if (!staff) {
+      seenOrderIds = null;
+      return;
+    }
+    var fresh = 0;
+    var ids = {};
+    for (var i = 0; i < list.length; i++) {
+      ids[list[i].id] = true;
+      if (seenOrderIds && !seenOrderIds[list[i].id] && relevantForStaff(list[i]) && !list[i].cancelled) fresh++;
+    }
+    seenOrderIds = ids;
+    if (fresh > 0) {
+      beep();
+      showToast("Yangi buyurtma keldi! (" + fresh + " ta)");
+    }
+  }
+
+  /* ===================== Ekranlar ===================== */
+
+  function renderOrderVisualItems(itemsList) {
+    if (!Array.isArray(itemsList) || itemsList.length === 0) return "";
+    var html = '<div class="courier-items-box">';
+    html += '<div style="font-size:11.5px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em;">Buyurtma tarkibi (' + itemsList.length + ' xil mahsulot)</div>';
+    for (var i = 0; i < itemsList.length; i++) {
+      var it = itemsList[i];
+      var liveProd = findProduct(it.productId);
+      var rawImg = liveProd && liveProd.img ? liveProd.img : "";
+      var fallbackImg = buildProductFallbackSvg(it.name, it.category);
+      var imgUrl = rawImg || fallbackImg;
+      var catName = it.category || (liveProd && liveProd.category) || "Mahsulot";
+      var qtyNum = Number(it.qty) || 1;
+      var unitPrice = Number(it.price) || 0;
+      html +=
+        '<div class="courier-item-row">' +
+          '<img class="courier-item-thumb" src="' + escapeHtml(imgUrl) + '" onerror="this.onerror=null;this.src=\'' + fallbackImg + '\'" alt="' + escapeHtml(it.name) + '" />' +
+          '<div class="courier-item-info">' +
+            '<div class="courier-item-title">' + escapeHtml(it.name) + '</div>' +
+            '<div class="courier-item-meta">' +
+              '<span class="courier-cat-pill">' + escapeHtml(catName) + '</span>' +
+              '<span>' + formatSom(unitPrice) + ' &times; ' + qtyNum + ' = <strong>' + formatSom(unitPrice * qtyNum) + '</strong></span>' +
+            '</div>' +
+          '</div>' +
+          '<span class="courier-qty-badge">' + qtyNum + ' ta</span>' +
+        '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderWelcome() {
+    return (
+      '<div class="welcome-screen" id="welcome-screen">' +
+        '<div>' +
+          '<div class="w-top">' +
+            '<span class="w-tag">FDTU &bull; 0 so‘m yetkazish</span>' +
+            '<button type="button" class="w-close" data-action="reset-welcome" aria-label="Yopish">&#10005;</button>' +
+          '</div>' +
+          '<div class="w-hero">' +
+            '<div class="w-slogan">HAR BUYURTMA O‘Z MANZILIDA.</div>' +
+            '<h1 class="w-brand"><span class="w-bolt">&#9889;</span> YETKAZ</h1>' +
+            '<p class="w-sub">Buyurtma bering &mdash; biz yetkazamiz! Farg‘ona davlat texnika universiteti (FDTU) hududi bo‘ylab tezkor va bepul yetkazib berish.</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="w-cards">' +
+          '<div class="campus-card" data-action="enter-campus" role="button" aria-label="Farg‘ona davlat texnika universitetiga kirish">' +
+            '<div class="campus-badges">' +
+              '<span class="badge-active">FAOL &bull; 1/6</span>' +
+              '<span class="badge-eta">5&ndash;10 daqiqada yetib boradi</span>' +
+            '</div>' +
+            '<h2 class="campus-title">Farg‘ona davlat texnika universiteti</h2>' +
+            '<p class="campus-addr">Farg‘ona shahri, Farg‘ona ko‘chasi, 86-uy &bull; Yetkazish: 0 so‘m</p>' +
+            '<button type="button" class="campus-cta" id="initial-enter-btn" data-action="enter-campus">Do‘konlarga o‘tish &rarr; Kirish</button>' +
+          '</div>' +
+          '<div class="campus-soon">' +
+            '<span class="soon-pill">Tez kunda</span>' +
+            '<div style="font-size:16px; font-weight:800;">Farg‘ona davlat universiteti</div>' +
+            '<div style="font-size:12px; color:#d1fae5; margin-top:2px;">Tez kunda ishga tushiriladi</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="partner-box">' +
+          '<p class="partner-text">Agarda do‘koningiz bo‘lsa, platformaga ulab beramiz.<br/>Hamkorlik va aloqa uchun:</p>' +
+          '<a class="partner-link" href="https://t.me/ozodbekvaliyevv" target="_blank" rel="noopener noreferrer">@ozodbekvaliyevv</a>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderStoreChooser() {
+    var cards = "";
+    for (var i = 0; i < STORES.length; i++) {
+      var s = STORES[i];
+      cards +=
+        '<div class="store-card" data-action="select-store" data-store="' + escapeHtml(s.id) + '">' +
+          '<div class="store-card-badges">' +
+            '<span class="store-white-pill">0 so‘m yetkazish</span>' +
+            '<span class="store-eta-pill">5&ndash;10 daq</span>' +
+          '</div>' +
+          '<div>' +
+            '<h3 class="store-name">' + (i + 1) + '. ' + escapeHtml(s.name) + '</h3>' +
+            '<p class="store-desc">' + escapeHtml(s.desc) + '</p>' +
+          '</div>' +
+          '<button type="button" class="store-enter-btn" data-action="select-store" data-store="' + escapeHtml(s.id) + '">Kirish &rarr;</button>' +
+        '</div>';
+    }
+    return (
+      '<div class="chooser-wrap">' +
+        '<div class="chooser-head">' +
+          '<h2>Do‘konni tanlang</h2>' +
+          '<p>FDTU kampusi bo‘ylab yetkazish doim 0 so‘m (Bepul)</p>' +
+        '</div>' +
+        cards +
+      '</div>'
+    );
+  }
+
+  function renderStoreCatalog() {
+    var storeKey = ui.selectedStore;
+    var list = [];
+    for (var i = 0; i < data.products.length; i++) {
+      var p = data.products[i];
+      if (p.store !== storeKey) continue;
+      if (ui.category !== "Barchasi" && p.category !== ui.category) continue;
+      if (ui.searchQuery && ui.searchQuery.trim()) {
+        var qLow = ui.searchQuery.trim().toLowerCase();
+        if (String(p.name || "").toLowerCase().indexOf(qLow) === -1 && String(p.category || "").toLowerCase().indexOf(qLow) === -1) continue;
+      }
+      list.push(p);
+    }
+
+    var catHtml = "";
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      var cat = CATEGORIES[c];
+      catHtml += '<button type="button" class="pill-btn ' + (ui.category === cat ? "active" : "") + '" data-action="set-category" data-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</button>';
+    }
+
+    var prodsHtml = "";
+    if (!data.ready) {
+      prodsHtml = '<div class="card" style="text-align:center; padding:24px 16px;"><p class="muted-note">Mahsulotlar yuklanmoqda&hellip;</p></div>';
+    } else if (list.length === 0) {
+      prodsHtml =
+        '<div class="card" style="text-align:center; padding:24px 16px;">' +
+          '<div style="font-size:16px; font-weight:900; margin-bottom:6px;">Hozircha mahsulot qo‘shilmagan</div>' +
+          '<p class="muted-note">Sotuvchi mahsulot qo‘shishi bilan bu yerda ko‘rinadi.</p>' +
+        '</div>';
+    } else {
+      prodsHtml = '<div class="prod-grid">';
+      for (var j = 0; j < list.length; j++) {
+        var item = list[j];
+        var inCart = getCartQty(item.id);
+        var stockNum = Math.max(0, Number(item.stock) || 0);
+        var fallbackSrc = buildProductFallbackSvg(item.name, item.category);
+        var imgSrc = item.img && String(item.img).trim() ? item.img : fallbackSrc;
+        prodsHtml +=
+          '<div class="prod-card">' +
+            '<img class="prod-img" src="' + escapeHtml(imgSrc) + '" onerror="this.onerror=null;this.src=\'' + fallbackSrc + '\'" alt="' + escapeHtml(item.name) + '" />' +
+            '<div class="prod-body">' +
+              '<div>' +
+                '<div class="prod-meta">' + escapeHtml(item.category) + ' &bull; Qoldiq: ' + stockNum + ' ta</div>' +
+                '<h4 class="prod-name">' + escapeHtml(item.name) + '</h4>' +
+              '</div>' +
+              '<div>' +
+                (Number(item.oldPrice) > Number(item.price) ? '<span class="old-price">' + formatSom(item.oldPrice) + '</span>' : '') +
+                '<span class="new-price">' + formatSom(item.price) + '</span>' +
+              '</div>' +
+              (stockNum <= 0
+                ? '<button type="button" class="add-btn" disabled style="opacity:0.55;">Tugagan</button>'
+                : (inCart > 0
+                  ? '<div class="stepper">' +
+                      '<button type="button" class="step-btn" data-action="cart-dec" data-pid="' + escapeHtml(item.id) + '">&minus;</button>' +
+                      '<span class="step-val">' + inCart + '</span>' +
+                      '<button type="button" class="step-btn" data-action="cart-inc" data-pid="' + escapeHtml(item.id) + '">+</button>' +
+                    '</div>'
+                  : '<button type="button" class="add-btn" data-action="cart-inc" data-pid="' + escapeHtml(item.id) + '">+ Savatga</button>')) +
+            '</div>' +
+          '</div>';
+      }
+      prodsHtml += '</div>';
+    }
+
+    return (
+      '<div>' +
+        '<div class="card" style="background:var(--green-50); border-color:var(--green-100);">' +
+          '<div class="section-title" style="margin-bottom:4px;">' +
+            '<span>' + escapeHtml(storeNumbered(storeKey)) + '</span>' +
+            '<span class="badge-active">0 so‘m yetkazish</span>' +
+          '</div>' +
+          '<p class="muted-note">FDTU kampusi bo‘ylab 5&ndash;10 daqiqada tezkor yetkazib berish.</p>' +
+        '</div>' +
+        '<div style="margin-bottom:10px;">' +
+          '<input type="search" class="text-input" placeholder="Mahsulot nomini qidiring..." value="' + escapeHtml(ui.searchQuery || "") + '" data-bind="searchQuery" />' +
+        '</div>' +
+        '<div class="pills-row">' + catHtml + '</div>' +
+        prodsHtml +
+      '</div>'
+    );
+  }
+
+  function renderCartTab() {
+    var subtotal = getCartSubtotal();
+    var count = getCartCount();
+    var c = ui.checkout;
+    normalizeCheckout(c);
+
+    if (count === 0) {
+      return (
+        '<div class="card" style="text-align:center; padding:26px 16px;">' +
+          '<h3 style="margin:0 0 6px; font-size:18px; font-weight:900;">Savat bo‘sh</h3>' +
+          '<p class="muted-note">Buyurtma berish uchun avval do‘kondan mahsulot tanlang.</p>' +
+          '<button type="button" class="primary-btn" data-action="go-stores">Do‘konlarga o‘tish</button>' +
+        '</div>'
+      );
+    }
+
+    var itemsHtml = "";
+    for (var i = 0; i < ui.cart.length; i++) {
+      var entry = ui.cart[i];
+      var prod = findProduct(entry.productId);
+      if (!prod) continue;
+      itemsHtml +=
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--line);">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div style="font-weight:800; font-size:14px;">' + escapeHtml(prod.name) + '</div>' +
+            '<div style="font-size:12px; color:var(--muted);">' + escapeHtml(storeName(prod.store)) + ' &bull; ' + formatSom((Number(prod.price) || 0) * entry.qty) + '</div>' +
+          '</div>' +
+          '<div class="stepper" style="width:104px;">' +
+            '<button type="button" class="step-btn" data-action="cart-dec" data-pid="' + escapeHtml(prod.id) + '">&minus;</button>' +
+            '<span class="step-val">' + entry.qty + '</span>' +
+            '<button type="button" class="step-btn" data-action="cart-inc" data-pid="' + escapeHtml(prod.id) + '">+</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var zoneGroupTabs = [
+      { id: "ttj", label: "TTJ (1-6)" },
+      { id: "dxsh", label: "DXSH (7-10)" },
+      { id: "campus", label: "Kutubxona" },
+      { id: "renesans", label: "Renesans" }
+    ];
+    var zgHtml = '<div class="pills-row">';
+    for (var z = 0; z < zoneGroupTabs.length; z++) {
+      var zg = zoneGroupTabs[z];
+      zgHtml += '<button type="button" class="pill-btn ' + (c.zoneGroup === zg.id ? "active" : "") + '" data-action="set-zone-group" data-zg="' + zg.id + '">' + zg.label + '</button>';
+    }
+    zgHtml += '</div>';
+
+    var places = ZONES[c.zoneGroup] || ZONES.ttj;
+    var gridCls = places.length === 1 ? "zone-grid-1" : (places.length <= 2 ? "zone-grid-2" : "zone-grid");
+    var placesHtml = '<div class="' + gridCls + '">';
+    for (var p = 0; p < places.length; p++) {
+      var pl = places[p];
+      placesHtml += '<button type="button" class="zone-btn ' + (c.place === pl ? "active" : "") + '" data-action="set-place" data-place="' + escapeHtml(pl) + '">' + escapeHtml(pl) + '</button>';
+    }
+    placesHtml += '</div>';
+
+    return (
+      '<div>' +
+        '<div class="card">' +
+          '<h3 class="section-title">1. Savat tarkibi (' + count + ' ta)</h3>' +
+          itemsHtml +
+          '<div style="display:flex; justify-content:space-between; font-size:13px; margin-top:10px;"><span>Mahsulotlar:</span><strong>' + formatSom(subtotal) + '</strong></div>' +
+          '<div style="display:flex; justify-content:space-between; font-size:13px; margin-top:4px; color:var(--green-700);"><span>Yetkazib berish:</span><strong>0 so‘m (Bepul)</strong></div>' +
+          '<div style="display:flex; justify-content:space-between; font-size:16px; margin-top:8px; padding-top:8px; border-top:1px solid var(--line);"><strong>Jami to‘lov:</strong><strong style="color:var(--green-800);">' + formatSom(subtotal) + '</strong></div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h3 class="section-title">2. Yetkazish manzili</h3>' +
+          zgHtml +
+          placesHtml +
+          '<input type="text" class="text-input" placeholder="Xona raqami yoki izoh (Ixtiyoriy)" maxlength="80" value="' + escapeHtml(c.room) + '" data-bind="checkout.room" style="margin-bottom:8px;" />' +
+          '<div style="font-size:12.5px; color:var(--green-800); font-weight:800; background:var(--green-50); padding:9px 11px; border-radius:11px;">Manzil: ' + escapeHtml(buildAddressString()) + '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h3 class="section-title">3. Aloqa va To‘lov</h3>' +
+          '<label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">Ismingiz *</label>' +
+          '<input type="text" class="text-input" placeholder="Ismingizni kiriting" maxlength="60" value="' + escapeHtml(c.customerName) + '" data-bind="checkout.customerName" style="margin-bottom:10px;" />' +
+          '<label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">Telefon raqamingiz *</label>' +
+          '<input type="tel" inputmode="tel" autocomplete="tel" maxlength="17" class="text-input" placeholder="+998 90 123 45 67" value="' + escapeHtml(c.customerPhone) + '" data-bind="checkout.customerPhone" style="margin-bottom:10px;" />' +
+          '<div class="zone-grid-2">' +
+            '<button type="button" class="zone-btn ' + (c.paymentMethod === "Naqd pul" ? "active" : "") + '" data-action="set-pay" data-pay="Naqd pul">Naqd pul</button>' +
+            '<button type="button" class="zone-btn ' + (c.paymentMethod === "Click / Payme" ? "active" : "") + '" data-action="set-pay" data-pay="Click / Payme">Click / Payme</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h3 class="section-title">4. Tasdiqlash</h3>' +
+          '<p class="muted-note">Buyurtma berilgach mijoz tomonidan bekor qilib bo‘lmaydi; savol bo‘lsa YETKAZ Support (' + escapeHtml(SUPPORT_PHONE) + ') ga murojaat qiling. Buyurtma berilishi bilan <strong>&bull; Kuzatish</strong> oynasi avtomatik ochiladi.</p>' +
+          '<button type="button" class="primary-btn" data-action="place-order"' + (busy ? ' disabled style="opacity:0.6;"' : '') + '>' + (busy ? "Yuborilmoqda&hellip;" : "Buyurtmani tasdiqlash &bull; " + formatSom(subtotal)) + '</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderTrackTab() {
+    var mine = myOrdersList();
+    if (mine.length === 0) {
+      return (
+        '<div class="card" style="text-align:center; padding:24px 16px;">' +
+          '<h3 style="margin:0 0 6px;">' + (ui.myOrderIds.length && !data.ready ? "Yuklanmoqda&hellip;" : "Faol buyurtmalar yo‘q") + '</h3>' +
+          '<p class="muted-note">Buyurtma berishingiz bilanoq jonli kuzatish oynasi shu yerda ishlaydi.</p>' +
+          '<button type="button" class="primary-btn" data-action="go-stores">Do‘konlarga o‘tish</button>' +
+        '</div>'
+      );
+    }
+
+    var activeOrder = mine[0];
+    for (var i = 0; i < mine.length; i++) {
+      if (mine[i].id === ui.selectedTrackOrderId) {
+        activeOrder = mine[i];
+        break;
+      }
+    }
+
+    var switcherHtml = "";
+    if (mine.length > 1) {
+      switcherHtml = '<div class="pills-row">';
+      for (var s = 0; s < mine.length; s++) {
+        switcherHtml += '<button type="button" class="pill-btn ' + (mine[s].id === activeOrder.id ? "active" : "") + '" data-action="select-track-order" data-oid="' + escapeHtml(mine[s].id) + '">' + escapeHtml(mine[s].orderNumber) + '</button>';
+      }
+      switcherHtml += '</div>';
+    }
+
+    var stagesHtml = "";
+    for (var st = 0; st < STAGES.length; st++) {
+      var done = st <= activeOrder.stageIndex && !activeOrder.cancelled;
+      stagesHtml +=
+        '<div style="display:flex; align-items:center; gap:8px; padding:5px 0; font-size:13px; font-weight:' + (done ? "800" : "500") + '; color:' + (done ? "var(--green-800)" : "var(--muted)") + ';">' +
+          '<span>' + (done ? "&#10003;" : "&#9675;") + '</span>' +
+          '<span>' + escapeHtml(STAGES[st]) + '</span>' +
+        '</div>';
+    }
+
+    var ratingHtml = "";
+    if (activeOrder.stageIndex >= STAGES.length - 1 && !activeOrder.cancelled) {
+      if (activeOrder.rating) {
+        ratingHtml = '<div style="margin-top:10px; padding:10px; background:var(--green-50); border-radius:12px; font-size:13px; font-weight:800; color:var(--green-900);">Bahoyingiz: ' + Number(activeOrder.rating) + ' &#9733; &mdash; Rahmat!</div>';
+      } else {
+        var draft = ui.ratingDrafts[activeOrder.id] || 5;
+        var stars = "";
+        for (var r = 1; r <= 5; r++) {
+          stars += '<button type="button" class="pill-btn ' + (draft >= r ? "active" : "") + '" data-action="set-rating" data-oid="' + escapeHtml(activeOrder.id) + '" data-val="' + r + '">' + r + ' &#9733;</button>';
+        }
+        ratingHtml =
+          '<div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">' +
+            '<div style="font-size:13px; font-weight:800; margin-bottom:6px;">Yetkazish xizmatini baholang:</div>' +
+            '<div class="pills-row">' + stars + '</div>' +
+            '<button type="button" class="primary-btn" data-action="submit-rating" data-oid="' + escapeHtml(activeOrder.id) + '">Bahoni yuborish</button>' +
+          '</div>';
+      }
+    }
+
+    var stageIdx = Math.max(0, Math.min(STAGES.length - 1, Number(activeOrder.stageIndex) || 0));
+
+    return (
+      '<div>' +
+        switcherHtml +
+        '<div class="card">' +
+          '<div class="order-top">' +
+            '<strong style="font-size:17px;">' + escapeHtml(activeOrder.orderNumber) + ' &bull; ' + escapeHtml(activeOrder.storeLabel) + '</strong>' +
+            '<span class="status-badge">' + (activeOrder.cancelled ? "Bekor qilindi" : escapeHtml(STAGES[stageIdx])) + '</span>' +
+          '</div>' +
+          '<div style="font-size:13px; margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(activeOrder.addressText) + '</div>' +
+          renderOrderVisualItems(activeOrder.items) +
+          '<div style="font-size:13px; margin-bottom:8px;"><strong>Jami:</strong> ' + formatSom(activeOrder.grandTotal) + ' (' + escapeHtml(activeOrder.paymentMethod) + ')</div>' +
+          stagesHtml +
+          '<div class="courier-box">' +
+            '<div>' +
+              '<div style="font-weight:900; font-size:15px;">' + escapeHtml(COURIER.name) + '</div>' +
+              '<div style="font-size:12px; color:var(--green-800); font-weight:700;">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0 &bull; Kuryer</div>' +
+              '<div style="font-size:12px; color:var(--muted); margin-top:2px;">' + escapeHtml(COURIER.phone) + '</div>' +
+            '</div>' +
+            '<a class="call-link" href="' + telHref(COURIER.phone) + '">Qo‘ng‘iroq</a>' +
+          '</div>' +
+          '<div class="info-banner">Buyurtma tasdiqlangach mijoz tomonidan qaytarib olinmaydi. Bog‘lanish uchun YETKAZ Support: <a href="' + telHref(SUPPORT_PHONE) + '" style="color:#78350f; font-weight:900;">' + escapeHtml(SUPPORT_PHONE) + '</a></div>' +
+          ratingHtml +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderLogin() {
+    var L = ui.login;
+    var top =
+      '<div class="card">' +
+        '<h3 class="section-title" style="font-size:19px;">&#127970; Boshqaruv Markazi</h3>';
+    if (CLOUD) {
+      return (
+        top +
+          '<p class="muted-note" style="margin-bottom:10px;">Sotuvchi, kuryer yoki admin hisobingiz bilan kiring.</p>' +
+          '<input type="email" class="text-input" placeholder="Email" autocomplete="username" value="' + escapeHtml(L.email) + '" data-bind="login.email" style="margin-bottom:8px;" />' +
+          '<div class="pw-wrap">' +
+            '<input type="' + (L.showPw ? "text" : "password") + '" class="text-input" placeholder="Parol" autocomplete="current-password" value="' + escapeHtml(L.pwInput) + '" data-bind="login.pwInput" style="padding-right:42px;" />' +
+            '<button type="button" class="pw-eye" data-action="toggle-pw" aria-label="Ko‘rish">&#128065;&#65039;</button>' +
+          '</div>' +
+          '<button type="button" class="primary-btn" data-action="login"' + (busy ? " disabled" : "") + '>' + (busy ? "Tekshirilmoqda&hellip;" : "Kirish") + '</button>' +
+        '</div>'
+      );
+    }
+    var roles = [
+      { id: "seller", label: "&#127978; Sotuvchi" },
+      { id: "courier", label: "&#128757; " + escapeHtml(COURIER.name) },
+      { id: "admin", label: "&#128737;&#65039; SUPER_ADMIN" }
+    ];
+    var rolesHtml = "";
+    for (var r = 0; r < roles.length; r++) {
+      rolesHtml +=
+        '<div class="role-option ' + (L.selectedRole === roles[r].id ? "active" : "") + '" data-action="select-admin-role" data-role="' + roles[r].id + '">' +
+          '<span class="role-label">' + roles[r].label + '</span>' +
+          '<span class="radio-dot"></span>' +
+        '</div>';
+    }
+    return (
+      top +
+        '<div class="info-banner" style="margin:0 0 10px;">DEMO rejim: ma‘lumot faqat shu qurilmada saqlanadi.</div>' +
+        '<div style="font-size:13px; font-weight:800; color:var(--muted); margin-bottom:8px;">Bo‘limni tanlang</div>' +
+        rolesHtml +
+        '<div style="font-size:13px; font-weight:800; color:var(--muted); margin:12px 0 6px;">Maxfiy parol</div>' +
+        '<div class="pw-wrap">' +
+          '<input type="' + (L.showPw ? "text" : "password") + '" class="text-input" placeholder="Parolni kiriting" value="' + escapeHtml(L.pwInput) + '" data-bind="login.pwInput" style="padding-right:42px;" />' +
+          '<button type="button" class="pw-eye" data-action="toggle-pw" aria-label="Ko‘rish">&#128065;&#65039;</button>' +
+        '</div>' +
+        '<button type="button" class="primary-btn" data-action="login">Kirish</button>' +
+      '</div>'
+    );
+  }
+
+  function sellerCanEdit(storeId) {
+    return staff && (staff.role === "admin" || staff.store === "all" || staff.store === storeId);
+  }
+
+  function renderSellerPanel() {
+    var sf = ui.sellerForm;
+    var myProducts = [];
+    var totalSoldUnits = 0;
+    var totalSellerRev = 0;
+    for (var i = 0; i < data.products.length; i++) {
+      var pr = data.products[i];
+      if (!sellerCanEdit(pr.store)) continue;
+      myProducts.push(pr);
+      totalSoldUnits += Number(pr.soldCount) || 0;
+      totalSellerRev += Number(pr.revenue) || 0;
+    }
+
+    var catOpts = "";
+    for (var c = 1; c < CATEGORIES.length; c++) {
+      catOpts += '<option value="' + escapeHtml(CATEGORIES[c]) + '" ' + (sf.category === CATEGORIES[c] ? "selected" : "") + '>' + escapeHtml(CATEGORIES[c]) + '</option>';
+    }
+    var storeOpts = "";
+    for (var s = 0; s < STORES.length; s++) {
+      if (!sellerCanEdit(STORES[s].id)) continue;
+      storeOpts += '<option value="' + escapeHtml(STORES[s].id) + '" ' + (sf.store === STORES[s].id ? "selected" : "") + '>' + (s + 1) + '. ' + escapeHtml(STORES[s].name) + '</option>';
+    }
+
+    var prodListHtml = "";
+    if (myProducts.length === 0) {
+      prodListHtml = '<p class="muted-note">Hali mahsulot yo‘q. Yuqoridagi forma orqali mahsulot qo‘shing.</p>';
+    } else {
+      for (var p = 0; p < myProducts.length; p++) {
+        var it = myProducts[p];
+        prodListHtml +=
+          '<div class="order-card">' +
+            '<div class="order-top">' +
+              '<strong>' + escapeHtml(it.name) + '</strong>' +
+              '<span class="status-badge">' + escapeHtml(storeName(it.store)) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12.5px; color:var(--muted);">Bo‘lim: ' + escapeHtml(it.category) + ' &bull; Sotildi: <strong>' + (Number(it.soldCount) || 0) + ' ta</strong> (' + formatSom(it.revenue || 0) + ')</div>' +
+            '<div style="font-size:13px; margin-top:4px;">' +
+              (Number(it.oldPrice) > Number(it.price) ? '<span style="text-decoration:line-through; color:#94a3b8; margin-right:6px;">' + formatSom(it.oldPrice) + '</span>' : '') +
+              '<strong style="color:var(--green-800);">' + formatSom(it.price) + '</strong>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; flex-wrap:wrap;">' +
+              '<div class="stepper" style="width:110px;">' +
+                '<button type="button" class="step-btn" data-action="seller-stock-dec" data-pid="' + escapeHtml(it.id) + '">&minus;</button>' +
+                '<span class="step-val">' + (Number(it.stock) || 0) + '</span>' +
+                '<button type="button" class="step-btn" data-action="seller-stock-inc" data-pid="' + escapeHtml(it.id) + '">+</button>' +
+              '</div>' +
+              '<div style="display:flex; gap:6px;">' +
+                '<button type="button" class="hdr-btn" data-action="seller-edit" data-pid="' + escapeHtml(it.id) + '">Tahrirlash</button>' +
+                '<button type="button" class="danger-btn" data-action="seller-delete" data-pid="' + escapeHtml(it.id) + '">O‘chirish</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+    }
+
+    /* Do'konga kelgan faol buyurtmalar */
+    var activeOrders = [];
+    for (var ao = 0; ao < data.orders.length; ao++) {
+      var od = data.orders[ao];
+      if (od.cancelled || od.stageIndex >= 4 || !sellerCanEdit(od.store)) continue;
+      activeOrders.push(od);
+    }
+    var ordersHtml = "";
+    if (activeOrders.length === 0) {
+      ordersHtml = '<p class="muted-note">Hozircha yangi buyurtma yo‘q. Buyurtma kelganda ovozli signal chalinadi.</p>';
+    } else {
+      for (var oi = 0; oi < activeOrders.length; oi++) {
+        var so = activeOrders[oi];
+        var soIdx = Math.max(0, Math.min(STAGES.length - 1, Number(so.stageIndex) || 0));
+        var sBtn = "";
+        if (so.stageIndex === 0) {
+          sBtn = '<button type="button" class="primary-btn" data-action="seller-accept" data-oid="' + escapeHtml(so.id) + '">Qabul qilish</button>';
+        } else if (so.stageIndex === 1) {
+          sBtn = '<button type="button" class="primary-btn" data-action="seller-prepare" data-oid="' + escapeHtml(so.id) + '">Tayyorlanmoqda</button>';
+        } else {
+          sBtn = '<div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--green-700);">Kuryerga topshiring &rarr; ' + escapeHtml(STAGES[soIdx]) + '</div>';
+        }
+        ordersHtml +=
+          '<div class="order-card">' +
+            '<div class="order-top">' +
+              '<strong>' + escapeHtml(so.orderNumber) + ' &bull; ' + hhmm(tsMs(so.createdAt)) + '</strong>' +
+              '<span class="status-badge">' + escapeHtml(STAGES[soIdx]) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12.5px; margin-bottom:2px;"><strong>Manzil:</strong> ' + escapeHtml(so.addressText) + '</div>' +
+            renderOrderVisualItems(so.items) +
+            '<div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:800;"><span>' + escapeHtml(so.paymentMethod) + '</span><span style="color:var(--green-800);">' + formatSom(so.grandTotal) + '</span></div>' +
+            sBtn +
+          '</div>';
+      }
+    }
+
+    return (
+      '<div>' +
+        '<div class="card">' +
+          '<div class="section-title">' +
+            '<span>&#127978; Sotuvchi Paneli' + (staff && staff.store !== "all" ? ' &bull; ' + escapeHtml(storeName(staff.store)) : '') + '</span>' +
+            '<button type="button" class="hdr-btn" data-action="lock-admin">Chiqish</button>' +
+          '</div>' +
+          '<div class="stat-grid">' +
+            '<div class="stat-card"><div class="stat-label">Sotilgan mahsulot</div><div class="stat-val">' + totalSoldUnits + ' dona</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Sotuv tushumi</div><div class="stat-val">' + formatSom(totalSellerRev) + '</div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h4 class="section-title">Yangi buyurtmalar (' + activeOrders.length + ')</h4>' +
+          ordersHtml +
+        '</div>' +
+        '<div class="card">' +
+          '<h4 class="section-title">' + (sf.editId ? "Mahsulotni tahrirlash" : "Yangi mahsulot qo‘shish") + '</h4>' +
+          '<input type="text" class="text-input" placeholder="Mahsulot nomi" maxlength="80" value="' + escapeHtml(sf.name) + '" data-bind="sellerForm.name" style="margin-bottom:8px;" />' +
+          '<div class="zone-grid-2">' +
+            '<select class="select-input" data-bind="sellerForm.store">' + storeOpts + '</select>' +
+            '<select class="select-input" data-bind="sellerForm.category">' + catOpts + '</select>' +
+          '</div>' +
+          '<div class="zone-grid-2">' +
+            '<input type="number" inputmode="numeric" class="text-input" placeholder="Eski narxi (so‘m)" value="' + escapeHtml(sf.oldPrice) + '" data-bind="sellerForm.oldPrice" />' +
+            '<input type="number" inputmode="numeric" class="text-input" placeholder="Yangi narxi (so‘m) *" value="' + escapeHtml(sf.price) + '" data-bind="sellerForm.price" />' +
+          '</div>' +
+          '<div class="zone-grid-2">' +
+            '<input type="number" inputmode="numeric" class="text-input" placeholder="Ombor soni *" value="' + escapeHtml(sf.stock) + '" data-bind="sellerForm.stock" />' +
+            '<input type="text" class="text-input" placeholder="Rasm havolasi (ixtiyoriy)" value="' + escapeHtml(sf.img && sf.img.indexOf("data:") === 0 ? "" : sf.img) + '" data-bind="sellerForm.img" />' +
+          '</div>' +
+          '<div style="margin-bottom:8px; padding:10px; border:1.5px dashed #cbd5e1; border-radius:12px; background:#f8fafc;">' +
+            '<div style="font-size:12px; font-weight:800; color:var(--ink); margin-bottom:6px;">Galereya yoki fayldan rasm yuklash</div>' +
+            '<input type="file" id="seller-img-file" accept="image/*" style="width:100%; font-size:13px;" />' +
+            (sf.img ? '<div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;"><img src="' + escapeHtml(sf.img) + '" alt="Tanlangan rasm" style="width:64px; height:48px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1;" /><button type="button" class="danger-btn" data-action="seller-clear-img">Rasmni o‘chirish</button></div>' : '') +
+          '</div>' +
+          '<button type="button" class="primary-btn" data-action="seller-save-product"' + (busy ? " disabled" : "") + '>' + (sf.editId ? "O‘zgarishlarni saqlash" : "Mahsulotni qo‘shish") + '</button>' +
+          (sf.editId ? '<button type="button" class="secondary-btn" data-action="seller-cancel-edit">Bekor qilish</button>' : '') +
+        '</div>' +
+        '<div class="card">' +
+          '<h4 class="section-title">Mahsulotlar ro‘yxati (' + myProducts.length + ')</h4>' +
+          prodListHtml +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderCourierPanel() {
+    var activeCount = 0;
+    var deliveredCount = 0;
+    for (var i = 0; i < data.orders.length; i++) {
+      var o = data.orders[i];
+      if (o.cancelled) continue;
+      if (o.stageIndex >= 4) deliveredCount++;
+      else activeCount++;
+    }
+
+    var ordersHtml = "";
+    if (data.orders.length === 0) {
+      ordersHtml = '<div class="card"><p class="muted-note">Hozircha buyurtmalar kelib tushmagan.</p></div>';
+    } else {
+      for (var j = 0; j < data.orders.length; j++) {
+        var ord = data.orders[j];
+        var btn = "";
+        if (ord.cancelled) {
+          btn = '<div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--danger);">&#10005; Buyurtma bekor qilingan</div>';
+        } else if (ord.stageIndex === 0) {
+          btn = '<button type="button" class="primary-btn" data-action="courier-accept" data-oid="' + escapeHtml(ord.id) + '">Qabul qilish</button>';
+        } else if (ord.stageIndex < 3) {
+          btn = '<button type="button" class="primary-btn" data-action="courier-onway" data-oid="' + escapeHtml(ord.id) + '">Yo‘lga chiqdim (Yetkazilmoqda)</button>';
+        } else if (ord.stageIndex === 3) {
+          btn = '<button type="button" class="primary-btn" data-action="courier-deliver" data-oid="' + escapeHtml(ord.id) + '">Yetkazildi (Topshirildi)</button>';
+        } else {
+          btn = '<div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--green-700);">&#10003; Topshirildi</div>';
+        }
+        var stIdx = Math.max(0, Math.min(STAGES.length - 1, Number(ord.stageIndex) || 0));
+        ordersHtml +=
+          '<div class="order-card">' +
+            '<div class="order-top">' +
+              '<strong style="font-size:16px; color:var(--green-900);">' + escapeHtml(ord.orderNumber) + ' &bull; ' + escapeHtml(ord.storeLabel) + '</strong>' +
+              '<span class="status-badge">' + (ord.cancelled ? "Bekor qilindi" : escapeHtml(STAGES[stIdx])) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Vaqt: ' + hhmm(tsMs(ord.createdAt)) + '</div>' +
+            '<div style="font-size:13.5px; margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(ord.addressText) + '</div>' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; flex-wrap:wrap;">' +
+              '<div style="font-size:13.5px;"><strong>Mijoz:</strong> ' + escapeHtml(ord.customerName) + ' (' + escapeHtml(ord.customerPhone) + ')</div>' +
+              '<a class="call-link" href="' + telHref(ord.customerPhone) + '" style="padding:6px 11px; font-size:12px;">Qo‘ng‘iroq</a>' +
+            '</div>' +
+            renderOrderVisualItems(ord.items) +
+            '<div style="display:flex; align-items:center; justify-content:space-between; font-size:13.5px; font-weight:800; color:var(--ink); margin-top:6px;">' +
+              '<span>To‘lov turi: ' + escapeHtml(ord.paymentMethod) + '</span>' +
+              '<span style="color:var(--green-800); font-size:15px;">' + formatSom(ord.grandTotal) + '</span>' +
+            '</div>' +
+            btn +
+          '</div>';
+      }
+    }
+
+    return (
+      '<div>' +
+        '<div class="card">' +
+          '<div class="section-title">' +
+            '<span>&#128757; ' + escapeHtml(staff.label) + ' &bull; Kuryer</span>' +
+            '<button type="button" class="hdr-btn" data-action="lock-admin">Chiqish</button>' +
+          '</div>' +
+          '<div class="stat-grid" style="margin-bottom:0;">' +
+            '<div class="stat-card"><div class="stat-label">Faol buyurtmalar</div><div class="stat-val">' + activeCount + ' ta</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Topshirilgan</div><div class="stat-val">' + deliveredCount + ' ta</div></div>' +
+          '</div>' +
+        '</div>' +
+        ordersHtml +
+      '</div>'
+    );
+  }
+
+  function renderAdminPanel() {
+    var perStore = {};
+    var gmv = 0;
+    var activeOrders = 0;
+    for (var j = 0; j < data.orders.length; j++) {
+      var oo = data.orders[j];
+      if (oo.cancelled) continue;
+      if (!perStore[oo.store]) perStore[oo.store] = { rev: 0, count: 0 };
+      perStore[oo.store].rev += Number(oo.grandTotal) || 0;
+      perStore[oo.store].count++;
+      gmv += Number(oo.grandTotal) || 0;
+      activeOrders++;
+    }
+    var storeStats = "";
+    for (var s = 0; s < STORES.length; s++) {
+      var ps = perStore[STORES[s].id] || { rev: 0, count: 0 };
+      storeStats += '<div class="stat-card"><div class="stat-label">' + escapeHtml(STORES[s].name) + ' (' + ps.count + ' ta)</div><div class="stat-val">' + formatSom(ps.rev) + '</div></div>';
+    }
+
+    var sortedProds = data.products.slice().sort(function (a, b) {
+      return (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0);
+    });
+    var topHtml = "";
+    for (var tp = 0; tp < Math.min(10, sortedProds.length); tp++) {
+      var sp = sortedProds[tp];
+      topHtml +=
+        '<div style="display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:6px 0; border-bottom:1px solid var(--line);">' +
+          '<span>' + escapeHtml(sp.name) + ' (' + escapeHtml(storeName(sp.store)) + ')</span>' +
+          '<strong>' + (Number(sp.soldCount) || 0) + ' ta &bull; ' + formatSom(sp.revenue || 0) + '</strong>' +
+        '</div>';
+    }
+    if (!topHtml) topHtml = '<p class="muted-note">Hali sotuv ma‘lumotlari yo‘q.</p>';
+
+    var searchOrd = (ui.orderSearch || "").toLowerCase().trim();
+    var filtered = [];
+    for (var fo = 0; fo < data.orders.length; fo++) {
+      var itemOrd = data.orders[fo];
+      if (searchOrd) {
+        var hay = (itemOrd.orderNumber + " " + itemOrd.customerName + " " + itemOrd.customerPhone + " " + itemOrd.addressText).toLowerCase();
+        if (hay.indexOf(searchOrd) === -1) continue;
+      }
+      filtered.push(itemOrd);
+    }
+
+    var ordersHtml = "";
+    if (filtered.length === 0) {
+      ordersHtml = '<p class="muted-note">Buyurtmalar topilmadi.</p>';
+    } else {
+      for (var ao = 0; ao < filtered.length; ao++) {
+        var a = filtered[ao];
+        var aIdx = Math.max(0, Math.min(STAGES.length - 1, Number(a.stageIndex) || 0));
+        ordersHtml +=
+          '<div class="order-card">' +
+            '<div class="order-top">' +
+              '<strong>' + escapeHtml(a.orderNumber) + ' &bull; ' + escapeHtml(a.storeLabel) + '</strong>' +
+              '<span class="status-badge">' + (a.cancelled ? "Bekor qilindi" : escapeHtml(STAGES[aIdx])) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12.5px; margin-bottom:2px;"><strong>Mijoz:</strong> ' + escapeHtml(a.customerName) + ' &bull; <a href="' + telHref(a.customerPhone) + '" style="color:var(--green-700); font-weight:800;">' + escapeHtml(a.customerPhone) + '</a></div>' +
+            '<div style="font-size:12px; color:var(--muted); margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(a.addressText) + ' &bull; ' + hhmm(tsMs(a.createdAt)) + (a.rating ? ' &bull; Baho: ' + Number(a.rating) + ' &#9733;' : '') + '</div>' +
+            renderOrderVisualItems(a.items) +
+            '<div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px;">' +
+              '<strong>' + formatSom(a.grandTotal) + ' (' + escapeHtml(a.paymentMethod) + ')</strong>' +
+              (!a.cancelled ? '<button type="button" class="danger-btn" data-action="admin-cancel-order" data-oid="' + escapeHtml(a.id) + '">Bekor qilish</button>' : '') +
+            '</div>' +
+          '</div>';
+      }
+    }
+
+    var auditHtml = "";
+    for (var au = 0; au < Math.min(15, data.audit.length); au++) {
+      var e = data.audit[au];
+      var t = e.time || hhmm(tsMs(e.at));
+      auditHtml += '<div style="font-size:12px; padding:5px 0; border-bottom:1px solid var(--line);"><strong>[' + escapeHtml(t) + ']</strong> ' + escapeHtml(e.text) + (e.by ? ' <span style="color:var(--muted);">&mdash; ' + escapeHtml(e.by) + '</span>' : '') + '</div>';
+    }
+    if (!auditHtml) auditHtml = '<p class="muted-note">Hali yozuvlar yo‘q.</p>';
+
+    return (
+      '<div>' +
+        '<div class="card">' +
+          '<div class="section-title">' +
+            '<span>&#128737;&#65039; SUPER_ADMIN</span>' +
+            '<button type="button" class="danger-btn" data-action="lock-admin">Chiqish</button>' +
+          '</div>' +
+          '<div class="stat-grid">' +
+            '<div class="stat-card"><div class="stat-label">Umumiy aylanma (GMV)</div><div class="stat-val">' + formatSom(gmv) + '</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Buyurtmalar</div><div class="stat-val">' + activeOrders + ' ta</div></div>' +
+            storeStats +
+          '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<h4 class="section-title">Eng ko‘p sotilgan mahsulotlar</h4>' +
+          topHtml +
+        '</div>' +
+        '<div class="card">' +
+          '<h4 class="section-title">Buyurtmalar nazorati (' + filtered.length + ')</h4>' +
+          '<input type="text" class="text-input" placeholder="ID, ism, telefon yoki manzil..." value="' + escapeHtml(ui.orderSearch) + '" data-bind="orderSearch" style="margin-bottom:10px;" />' +
+          ordersHtml +
+        '</div>' +
+        '<div class="card">' +
+          '<h4 class="section-title">Audit jurnali</h4>' +
+          auditHtml +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderAdminTab() {
+    if (!staff) return renderLogin();
+    if (staff.role === "seller") return renderSellerPanel();
+    if (staff.role === "courier") return renderCourierPanel();
+    if (staff.role === "admin") {
+      /* Admin ham mahsulot qo'sha olishi uchun: bo'lim tanlovi */
+      var sub = ui.adminSub === "seller" ? "seller" : "admin";
+      var tabs =
+        '<div class="pills-row">' +
+          '<button type="button" class="pill-btn ' + (sub === "admin" ? "active" : "") + '" data-action="admin-sub" data-sub="admin">Boshqaruv</button>' +
+          '<button type="button" class="pill-btn ' + (sub === "seller" ? "active" : "") + '" data-action="admin-sub" data-sub="seller">Mahsulotlar</button>' +
+        '</div>';
+      return tabs + (sub === "seller" ? renderSellerPanel() : renderAdminPanel());
+    }
+    return '<div class="card"><p class="muted-note">Noma‘lum rol.</p><button type="button" class="secondary-btn" data-action="lock-admin">Chiqish</button></div>';
+  }
+
+  /* ===================== Asosiy chizish ===================== */
+
+  function render() {
+    try {
+      var appEl = document.getElementById("app");
+      if (!appEl) return;
+
+      /* Yozilayotgan maydonni yo'qotmaslik uchun fokusni eslab qolamiz */
+      var act = document.activeElement;
+      var focusBind = act && act.getAttribute ? act.getAttribute("data-bind") : null;
+      var selS = null;
+      var selE = null;
+      if (focusBind) {
+        try { selS = act.selectionStart; selE = act.selectionEnd; } catch (e) {}
+      }
+
+      if (!ui.entered) {
+        appEl.innerHTML = renderWelcome() + (toastMsg ? '<div class="toast-bar">' + escapeHtml(toastMsg) + '</div>' : '');
+        return;
+      }
+
+      pruneCart();
+      var cartCount = getCartCount();
+      var cartSubtotal = getCartSubtotal();
+      var hasOrders = ui.myOrderIds.length > 0 || myOrdersList().length > 0;
+      var showFloating = ui.activeTab === "home" && ui.selectedStore && cartCount > 0;
+
+      var leftBtnHtml = ui.activeTab === "home" && ui.selectedStore
+        ? '<button type="button" class="hdr-btn" data-action="back-to-stores">&larr; Bo‘limlar</button>'
+        : '<button type="button" class="hdr-btn" data-action="reset-welcome">&larr; Chiqish</button>';
+
+      var bodyHtml = "";
+      if (data.error) {
+        bodyHtml += '<div class="info-banner" style="margin:0 0 12px;">' + escapeHtml(data.error) + '</div>';
+      }
+      if (ui.activeTab === "home") {
+        bodyHtml += ui.selectedStore ? renderStoreCatalog() : renderStoreChooser();
+      } else if (ui.activeTab === "cart") {
+        bodyHtml += renderCartTab();
+      } else if (ui.activeTab === "track") {
+        bodyHtml += renderTrackTab();
+      } else if (ui.activeTab === "admin") {
+        bodyHtml += renderAdminTab();
+      }
+
+      appEl.innerHTML =
+        '<header class="top-header">' +
+          leftBtnHtml +
+          '<div class="hdr-center">' +
+            '<div class="hdr-title"><span class="hdr-bolt">&#9889;</span>YETKAZ <span class="hdr-dot">&bull;</span> FDTU</div>' +
+            '<div class="hdr-sub">Yetkazish: 0 so‘m</div>' +
+          '</div>' +
+          '<button type="button" class="hdr-admin-btn" data-action="open-admin" aria-label="Xodimlar kirishi">' + ICON.lock + 'Xodim</button>' +
+        '</header>' +
+        '<main class="main-scroll" id="main-scroll">' + bodyHtml + '</main>' +
+        (showFloating
+          ? '<button type="button" class="floating-cart" data-action="go-cart">' +
+              '<span>Savat (' + cartCount + ' ta) &bull; ' + formatSom(cartSubtotal) + '</span>' +
+              '<span>Savatga o‘tish &rarr;</span>' +
+            '</button>'
+          : '') +
+        '<nav class="bottom-nav">' +
+          '<button type="button" class="nav-btn ' + (ui.activeTab === "home" ? "active" : "") + '" data-action="go-stores">' + ICON.shop + '<span>Do‘konlar</span></button>' +
+          '<button type="button" class="nav-btn ' + (ui.activeTab === "cart" ? "active" : "") + '" data-action="go-cart">' + ICON.cart + '<span>Savat' + (cartCount > 0 ? ' <b class="nav-badge">' + cartCount + '</b>' : '') + '</span></button>' +
+          (hasOrders
+            ? '<button type="button" class="nav-btn track-live ' + (ui.activeTab === "track" ? "active" : "") + '" data-action="go-track">' + ICON.pin + '<span>Kuzatish</span></button>'
+            : '') +
+        '</nav>' +
+        (toastMsg ? '<div class="toast-bar">' + escapeHtml(toastMsg) + '</div>' : '');
+
+      if (focusBind) {
+        var el = document.querySelector('[data-bind="' + focusBind + '"]');
+        if (el && el.tagName !== "SELECT") {
+          el.focus();
+          try { if (selS !== null) el.setSelectionRange(selS, selE); } catch (e) {}
+        }
+      }
+    } catch (err) {
+      var fallbackEl = document.getElementById("app");
+      if (fallbackEl) {
+        fallbackEl.innerHTML = '<div class="card" style="margin:16px;"><h3>Ilova holati tiklandi</h3><button type="button" class="primary-btn" data-action="reset-welcome">Bosh sahifaga qaytish</button></div>';
+      }
+    }
+  }
+
+  /* ===================== Kiritish maydonlari ===================== */
+
+  function keepPhoneCursorAfterPrefix(inp) {
+    if (!inp) return;
+    var val = formatUzPhone(inp.value);
+    if (inp.value !== val) {
+      inp.value = val;
+      ui.checkout.customerPhone = val;
+      saveUi();
+    }
+    if (typeof inp.selectionStart === "number" && inp.selectionStart < 5) {
+      try { inp.setSelectionRange(val.length, val.length); } catch (e) {}
+    }
+  }
+
+  document.body.addEventListener("focusin", function (e) {
+    var target = e.target;
+    if (target && target.getAttribute && target.getAttribute("data-bind") === "checkout.customerPhone") {
+      setTimeout(function () { keepPhoneCursorAfterPrefix(target); }, 0);
+    }
+  });
+
+  document.body.addEventListener("keydown", function (e) {
+    var target = e.target;
+    if (!target || !target.getAttribute) return;
+    if (target.getAttribute("data-bind") === "login.pwInput" && e.key === "Enter") {
+      e.preventDefault();
+      doLogin();
+      return;
+    }
+    if (target.getAttribute("data-bind") !== "checkout.customerPhone") return;
+    var start = target.selectionStart || 0;
+    var end = target.selectionEnd || 0;
+    if ((e.key === "Backspace" && start <= 5 && end <= 5) || (e.key === "Delete" && start < 5)) {
+      e.preventDefault();
+      keepPhoneCursorAfterPrefix(target);
+    }
+  });
+
+  function setBound(bind, value) {
+    var parts = bind.split(".");
+    if (parts.length === 1 && Object.prototype.hasOwnProperty.call(ui, parts[0])) {
+      ui[parts[0]] = value;
+    } else if (parts.length === 2 && ui[parts[0]] && typeof ui[parts[0]] === "object") {
+      ui[parts[0]][parts[1]] = value;
+    }
+  }
+
+  document.body.addEventListener("input", function (e) {
+    var target = e.target;
+    if (!target || !target.getAttribute) return;
+    var bind = target.getAttribute("data-bind");
+    if (!bind) return;
+    if (bind === "checkout.customerPhone") {
+      var formattedPhone = formatUzPhone(target.value);
+      ui.checkout.customerPhone = formattedPhone;
+      target.value = formattedPhone;
+      saveUi();
+      try { target.setSelectionRange(formattedPhone.length, formattedPhone.length); } catch (err) {}
+      return;
+    }
+    setBound(bind, target.value);
+    saveUi();
+    if (bind === "searchQuery" || bind === "orderSearch") render();
+  });
+
+  document.body.addEventListener("change", function (e) {
+    var target = e.target;
+    if (!target) return;
+    if (target.id === "seller-img-file" && target.files && target.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var rawData = ev && ev.target ? ev.target.result : "";
+        if (!rawData) return;
+        var imgEl = new Image();
+        imgEl.onload = function () {
+          try {
+            var ratio = Math.min(640 / (imgEl.width || 640), 480 / (imgEl.height || 480), 1);
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round((imgEl.width || 640) * ratio));
+            canvas.height = Math.max(1, Math.round((imgEl.height || 480) * ratio));
+            var ctx = canvas.getContext("2d");
+            ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+            ui.sellerForm.img = canvas.toDataURL("image/jpeg", 0.78);
+            saveUi();
+            showToast("Rasm yuklandi!");
+          } catch (err) {
+            showToast("Rasmni o‘qib bo‘lmadi. Boshqa rasm tanlang.");
+          }
+        };
+        imgEl.onerror = function () { showToast("Rasmni o‘qib bo‘lmadi. Boshqa rasm tanlang."); };
+        imgEl.src = rawData;
+      };
+      reader.readAsDataURL(target.files[0]);
+      return;
+    }
+    var bind = target.getAttribute ? target.getAttribute("data-bind") : null;
+    if (bind && target.tagName === "SELECT") {
+      setBound(bind, target.value);
+      saveUi();
+      render();
+    }
+  });
+
+  /* ===================== Harakatlar ===================== */
+
+  function doLogin() {
+    if (busy) return;
+    var L = ui.login;
+    var p = CLOUD ? backend.login(L.email, L.pwInput) : backend.login(L.selectedRole, L.pwInput);
+    run(p).then(function () {
+      ui.login.pwInput = "";
+      saveUi();
+      if (staff) backend.addAudit("Boshqaruv Markazi ochildi: " + staff.label);
+      render();
+    }, function () {});
+  }
+
+  function placeOrder() {
+    if (busy || ui.cart.length === 0) return;
+    var name = (ui.checkout.customerName || "").trim();
+    if (!name) { showToast("Iltimos, ismingizni kiriting."); return; }
+    if (getUzPhoneLocalDigits(ui.checkout.customerPhone).length < 9) { showToast("Iltimos, +998 dan keyin 9 ta raqam kiriting."); return; }
+    var phone = formatUzPhone(ui.checkout.customerPhone).trim();
+    ui.checkout.customerPhone = phone;
+
+    var byStore = {};
+    for (var i = 0; i < ui.cart.length; i++) {
+      var pr = findProduct(ui.cart[i].productId);
+      if (!pr) continue;
+      if (!byStore[pr.store]) byStore[pr.store] = [];
+      byStore[pr.store].push({ productId: pr.id, qty: ui.cart[i].qty });
+    }
+    if (Object.keys(byStore).length === 0) { showToast("Savatdagi mahsulotlar topilmadi."); return; }
+
+    var common = {
+      addressText: buildAddressString(),
+      customerName: name.slice(0, 60),
+      customerPhone: phone,
+      paymentMethod: ui.checkout.paymentMethod === "Click / Payme" ? "Click / Payme" : "Naqd pul"
+    };
+    run(backend.placeOrders(common, byStore), "Buyurtmangiz qabul qilindi!").then(function (ids) {
+      ui.cart = [];
+      for (var k = ids.length - 1; k >= 0; k--) ui.myOrderIds.unshift(ids[k]);
+      if (ui.myOrderIds.length > 30) ui.myOrderIds.length = 30;
+      ui.selectedTrackOrderId = ids[0];
+      ui.activeTab = "track";
+      saveUi();
+      backend.refresh();
+      render();
+    }, function () {});
+  }
+
+  function saveProduct() {
+    if (busy) return;
+    var sf = ui.sellerForm;
+    var pName = (sf.name || "").trim().slice(0, 80);
+    var pPrice = Math.round(Number(sf.price) || 0);
+    var pOld = Math.round(Number(sf.oldPrice) || 0);
+    var pStock = Math.max(0, Math.round(Number(sf.stock) || 0));
+    if (!pName || pPrice <= 0) { showToast("Mahsulot nomi va narxini kiriting."); return; }
+    if (!sellerCanEdit(sf.store)) { showToast("Bu do‘konga ruxsatingiz yo‘q."); return; }
+    var img = (sf.img || "").trim();
+    if (img && img.indexOf("data:image/") !== 0 && img.indexOf("https://") !== 0) {
+      showToast("Rasm havolasi https:// bilan boshlanishi kerak.");
+      return;
+    }
+    var payload = { id: sf.editId || "", name: pName, store: sf.store, category: sf.category, oldPrice: pOld, price: pPrice, stock: pStock, img: img };
+    var wasEdit = !!sf.editId;
+    run(backend.saveProduct(payload), "Mahsulot saqlandi!").then(function () {
+      backend.addAudit((wasEdit ? "Mahsulot tahrirlandi: " : "Yangi mahsulot qo‘shildi: ") + pName);
+      ui.sellerForm = { editId: "", name: "", store: sf.store, category: sf.category, oldPrice: "", price: "", stock: "10", img: "" };
+      var fileInp = document.getElementById("seller-img-file");
+      if (fileInp) fileInp.value = "";
+      saveUi();
+      render();
+    }, function () {});
+  }
+
+  function orderById(id) {
+    for (var i = 0; i < data.orders.length; i++) {
+      if (data.orders[i].id === id) return data.orders[i];
+    }
+    return null;
+  }
+
+  function handleActionElement(el) {
+    if (!el || !el.getAttribute("data-action")) return;
+    var action = el.getAttribute("data-action");
+    var pid = el.getAttribute("data-pid");
+    var oid = el.getAttribute("data-oid");
+
+    if (action === "enter-campus") {
+      ui.entered = true;
+      ui.selectedStore = null;
+      ui.activeTab = "home";
+    } else if (action === "reset-welcome") {
+      ui.entered = false;
+      ui.selectedStore = null;
+      ui.activeTab = "home";
+    } else if (action === "select-store") {
+      ui.selectedStore = el.getAttribute("data-store");
+      ui.category = "Barchasi";
+      ui.searchQuery = "";
+    } else if (action === "back-to-stores") {
+      ui.selectedStore = null;
+      ui.activeTab = "home";
+    } else if (action === "go-stores") {
+      ui.activeTab = "home";
+    } else if (action === "go-cart") {
+      ui.activeTab = "cart";
+    } else if (action === "go-track") {
+      ui.activeTab = "track";
+    } else if (action === "open-admin") {
+      ui.activeTab = "admin";
+    } else if (action === "set-category") {
+      ui.category = el.getAttribute("data-cat");
+    } else if (action === "cart-inc") {
+      setCartQty(pid, getCartQty(pid) + 1);
+    } else if (action === "cart-dec") {
+      setCartQty(pid, getCartQty(pid) - 1);
+    } else if (action === "set-zone-group") {
+      var zg = el.getAttribute("data-zg");
+      if (ZONES[zg]) {
+        ui.checkout.zoneGroup = zg;
+        ui.checkout.place = ZONES[zg][0];
+      }
+    } else if (action === "set-place") {
+      ui.checkout.place = el.getAttribute("data-place");
+    } else if (action === "set-pay") {
+      ui.checkout.paymentMethod = el.getAttribute("data-pay");
+    } else if (action === "place-order") {
+      placeOrder();
+      return;
+    } else if (action === "select-track-order") {
+      ui.selectedTrackOrderId = oid;
+    } else if (action === "set-rating") {
+      ui.ratingDrafts[oid] = Number(el.getAttribute("data-val")) || 5;
+    } else if (action === "submit-rating") {
+      var rating = ui.ratingDrafts[oid] || 5;
+      run(backend.rateOrder(oid, rating), "Bahoyingiz uchun rahmat!").catch(function () {});
+      return;
+    } else if (action === "select-admin-role") {
+      ui.login.selectedRole = el.getAttribute("data-role");
+      ui.login.pwInput = "";
+    } else if (action === "toggle-pw") {
+      ui.login.showPw = !ui.login.showPw;
+    } else if (action === "login") {
+      doLogin();
+      return;
+    } else if (action === "admin-sub") {
+      ui.adminSub = el.getAttribute("data-sub") === "seller" ? "seller" : "admin";
+    } else if (action === "lock-admin") {
+      if (staff) backend.addAudit("Boshqaruv Markazidan chiqildi: " + staff.label);
+      run(backend.logout()).catch(function () {});
+      return;
+    } else if (action === "seller-save-product") {
+      saveProduct();
+      return;
+    } else if (action === "seller-edit") {
+      var ep = findProduct(pid);
+      if (ep) {
+        ui.sellerForm = {
+          editId: ep.id,
+          name: ep.name,
+          store: ep.store,
+          category: ep.category,
+          oldPrice: ep.oldPrice ? String(ep.oldPrice) : "",
+          price: String(ep.price),
+          stock: String(ep.stock),
+          img: ep.img || ""
+        };
+        var scroller = document.getElementById("main-scroll");
+        if (scroller) scroller.scrollTop = 0;
+        window.scrollTo(0, 0);
+      }
+    } else if (action === "seller-clear-img") {
+      ui.sellerForm.img = "";
+    } else if (action === "seller-cancel-edit") {
+      ui.sellerForm.editId = "";
+      ui.sellerForm.name = "";
+      ui.sellerForm.oldPrice = "";
+      ui.sellerForm.price = "";
+      ui.sellerForm.img = "";
+    } else if (action === "seller-stock-inc" || action === "seller-stock-dec") {
+      var sp = findProduct(pid);
+      if (sp) {
+        var next = (Number(sp.stock) || 0) + (action === "seller-stock-inc" ? 1 : -1);
+        run(backend.setStock(pid, next)).catch(function () {});
+      }
+      return;
+    } else if (action === "seller-delete") {
+      var dp = findProduct(pid);
+      if (dp && window.confirm(dp.name + " o‘chirilsinmi?")) {
+        var dName = dp.name;
+        run(backend.deleteProduct(pid), "Mahsulot o‘chirildi.").then(function () {
+          backend.addAudit("Mahsulot o‘chirildi: " + dName);
+        }, function () {});
+      }
+      return;
+    } else if (action === "seller-accept" || action === "seller-prepare") {
+      var sTarget = action === "seller-accept" ? 1 : 2;
+      var sOrd = orderById(oid);
+      run(backend.setStage(oid, sTarget), "Status: " + STAGES[sTarget]).then(function () {
+        if (sOrd) backend.addAudit(sOrd.orderNumber + ": " + STAGES[sTarget]);
+      }, function () {});
+      return;
+    } else if (action === "courier-accept" || action === "courier-onway" || action === "courier-deliver") {
+      var target = action === "courier-accept" ? 1 : (action === "courier-onway" ? 3 : 4);
+      var co = orderById(oid);
+      var msg = action === "courier-accept" ? "Buyurtma qabul qilindi!" : (action === "courier-onway" ? "Status: Yo‘lda / Yetkazilmoqda" : "Buyurtma muvaffaqiyatli topshirildi!");
+      run(backend.setStage(oid, target), msg).then(function () {
+        if (co) backend.addAudit(co.orderNumber + ": " + STAGES[target]);
+      }, function () {});
+      return;
+    } else if (action === "admin-cancel-order") {
+      var xo = orderById(oid);
+      if (xo && window.confirm(xo.orderNumber + " bekor qilinsinmi? Mahsulotlar omborga qaytadi.")) {
+        run(backend.cancelOrder(oid), "Buyurtma bekor qilindi va ombor tiklandi.").then(function () {
+          backend.addAudit("Buyurtma bekor qilindi: " + xo.orderNumber);
+        }, function () {});
+      }
+      return;
+    } else {
+      return;
+    }
+    saveUi();
+    render();
+  }
+
+  /* Mobil va kompyuterda birinchi bosishdayoq ishlashi uchun */
+  var touchMoved = false;
+  var lastTouchActionTime = 0;
+
+  function findActionAncestor(node) {
+    var el = node;
+    while (el && el !== document && el !== document.body && !(el.getAttribute && el.getAttribute("data-action"))) {
+      el = el.parentElement;
+    }
+    return (el && el.getAttribute && el.getAttribute("data-action")) ? el : null;
+  }
+
+  document.addEventListener("touchstart", function () { touchMoved = false; }, { passive: true });
+  document.addEventListener("touchmove", function () { touchMoved = true; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (touchMoved) return;
+    var actionEl = findActionAncestor(e.target);
+    if (!actionEl || actionEl.disabled) return;
+    lastTouchActionTime = Date.now();
+    e.preventDefault();
+    handleActionElement(actionEl);
+  }, { passive: false });
+  document.addEventListener("click", function (e) {
+    if (Date.now() - lastTouchActionTime < 450) return;
+    var actionEl = findActionAncestor(e.target);
+    if (!actionEl || actionEl.disabled) return;
+    handleActionElement(actionEl);
+  }, true);
+
+  /* ===================== Ishga tushirish ===================== */
+
+  render();
+  backend.start();
+})();
+  </script>
+</body>
+</html>
