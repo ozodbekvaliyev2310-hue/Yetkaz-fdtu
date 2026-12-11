@@ -1152,6 +1152,52 @@
     .soon-sub { font-size: 12.5px; color: #d1fae5; margin-top: 2px; }
     .partner-title { font-size: 16px; font-weight: 900; color: #ffffff; margin-bottom: 6px; }
     .partner-box .partner-text { margin-bottom: 12px; }
+
+    /* Manzil tanlash: aniq va bitta joyda */
+    .zone-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .zone-group-btn {
+      border: 1.5px solid #d5dde5; background: #ffffff; color: var(--text);
+      border-radius: 14px; padding: 11px 8px; font-weight: 800; font-size: 13.5px; cursor: pointer;
+    }
+    .zone-group-btn.active { background: var(--grad-brand); border-color: transparent; color: #fff; box-shadow: var(--shadow-brand); }
+    .zone-btn { position: relative; }
+    .zone-btn.active { background: #059669; border-color: #059669; color: #ffffff; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.28); }
+    .zone-check { display: inline-block; margin-right: 6px; font-weight: 900; }
+    .addr-summary {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--green-50); border: 1.5px solid #a7f3d0; color: var(--green-800);
+      border-radius: 14px; padding: 11px 13px; font-weight: 800; font-size: 14px;
+    }
+    .addr-summary small { display: block; font-size: 11px; font-weight: 700; color: #047857; opacity: 0.85; margin-bottom: 1px; }
+    .addr-pin { font-size: 20px; }
+    /* Xodim panelidagi signal paneli */
+    .alert-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 12px; padding: 10px 12px; border-radius: 14px;
+      background: #fffbeb; border: 1px solid #fde68a; color: #78350f; font-size: 12.5px; font-weight: 700;
+    }
+    .alert-test {
+      flex-shrink: 0; border: none; border-radius: 11px; padding: 9px 12px;
+      background: #f59e0b; color: #fff; font-weight: 900; font-size: 12.5px; cursor: pointer;
+    }
+    .more-btn { width: 100%; margin-top: 12px; font-weight: 900; color: var(--green-800); }
+    /* Xodim: katta "YANGI ZAKAZ" oynasi */
+    .order-alert {
+      display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 14px 14px;
+      border-radius: 18px; background: #dc2626; color: #fff; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.35); animation: alertPulse 1.2s ease-in-out infinite;
+    }
+    .order-alert-bell { font-size: 30px; line-height: 1; }
+    .order-alert-title { font-size: 17px; font-weight: 900; letter-spacing: 0.01em; }
+    .order-alert-nums { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .order-alert-hint { font-size: 12px; font-weight: 700; opacity: 0.9; margin-top: 4px; }
+    @keyframes alertPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+    .tg-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+    }
+    .tg-row small { color: var(--muted); font-weight: 600; }
+    .order-focus { outline: 3px solid #f59e0b; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; transition: none !important; }
     }
@@ -1187,7 +1233,7 @@
       </div>
       <div class="partner-box">
         <div class="partner-title">Do‘kon, kafe yoki oshxonangiz bormi?</div>
-        <p class="partner-text">YETKAZ‘ga qo‘shiling: mahsulotlaringizni o‘zingiz qo‘shasiz, buyurtmalar telefoningizga tushadi. Ulanish uchun yozing:</p>
+        <p class="partner-text">Hamkor bo‘ling — Telegram’da yozing:</p>
         <a class="partner-link" href="https://t.me/ozodbekvaliyevv" target="_blank" rel="noopener noreferrer">&#9992;&#65039; @ozodbekvaliyevv</a>
       </div>
     </div>
@@ -1212,11 +1258,23 @@
     appId: "1:657718010001:web:213c969558c0b3c00c1f30"
   };
 
-  var SUPPORT_PHONE = "+998 70 040 79 00";
   var COURIER = { name: "Abdulaziz", phone: "+998 77 600 76 17" };
 
   /* Yangi do'kon qo'shish uchun shu ro'yxatga bitta qator qo'shing.
      id — lotin harflarida, bo'sh joysiz (masalan: "kafe_lazzat"). */
+  /* Telegram bildirishnoma: yangi buyurtma kuryer va sotuvchining Telegramiga keladi
+     (telefon qulflangan bo'lsa ham, Android va iPhone'da ovoz bilan).
+     token: @BotFather bergan kalit. Raqamlar: har bir odamning chat ID si.
+     Bo'sh qolsa, Telegram xabari yuborilmaydi. */
+  var TELEGRAM = {
+    token: "9167722590:AAEzUZtxvmpHcZOBxZJw-kSeToy3aygjXPg",
+    courier: ["8406768307"],
+    admin: ["8406768307"],
+    stores: { milliy: [], eco: [] },
+    /* Xabardagi "Zakazni ochish" tugmasi shu saytni Telegram ichida ochadi */
+    siteUrl: "https://ozodbekvaliyev2310-hue.github.io/Yetkaz-fdtu/"
+  };
+
   var STORES = [
     { id: "milliy", name: "Milliy food", desc: "Lavash, hot-dog, somsa, gamburger, osh va milliy taomlar" },
     { id: "eco", name: "Eco talaba", desc: "Semichka, kola, fanta, ichimliklar va kundalik magazin mahsulotlari" }
@@ -1287,6 +1345,16 @@
   function telHref(phone) {
     return "tel:+" + String(phone || "").replace(/\D/g, "");
   }
+
+  var catalogLimit = 30;
+  var sellerLimit = 40;
+  var adminLimit = 50;
+  var orderNumberById = {};   // yangi buyurtma raqami (Telegram xabari uchun darhol kerak)
+  var justLoggedIn = false;
+  var newOrderAlert = null;   // xodim paneli: katta "YANGI ZAKAZ" oynasi
+  var tgFound = null;         // admin: botga /start bosganlar ro'yxati   // kirish audit yozuvi rol aniqlangach yoziladi
+  var ORDER_GAP_MS = 20000;   // Firestore qoidasidagi 20 soniya bilan bir xil
+  var MAX_ITEMS_PER_ORDER = 30; // Firestore qoidasi: bitta buyurtmada 30 xilgacha
 
   var ICON = {
     lock: '<svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -1362,8 +1430,8 @@
   var CATEGORIES = ["Barchasi", "Taomlar", "Fast-Food", "Ichimliklar / Suv", "Shirinliklar", "Oziq-ovqat", "Boshqalar"];
 
   var ZONES = {
-    ttj: ["1-TTJ", "2-TTJ", "3-TTJ", "4-TTJ", "5-TTJ", "6-TTJ"],
-    dxsh: ["7-DXSH", "8-DXSH", "9-DXSH", "10-DXSH"],
+    ttj: ["1-TTJ", "2-TTJ", "3-TTJ", "4-TTJ", "5-TTJ"],
+    dxsh: ["7-DXSH", "8-DXSH", "9-DXSH"],
     campus: ["Kutubxona", "FDTU Bosh bino (86-uy)"],
     renesans: ["2-bino Renesans", "3-bino Renesans", "4-bino Renesans"]
   };
@@ -1383,6 +1451,7 @@
       activeTab: "home",
       category: "Barchasi",
       searchQuery: "",
+      sellerSearch: "",
       cart: [],
       checkout: {
         zoneGroup: "ttj",
@@ -1407,7 +1476,9 @@
       },
       login: { selectedRole: "seller", email: "", pwInput: "", showPw: false },
       orderSearch: "",
-      adminSub: "admin"
+      adminSub: "admin",
+      lastOrderAt: 0,
+      tgCfg: null
     };
   }
 
@@ -1452,6 +1523,27 @@
   }
 
   var ui = loadUi();
+  var focusOrderId = "";
+  var focusScrolled = false;
+  (function () {
+    try {
+      var qs = new URLSearchParams(window.location.search);
+      if (qs.get("panel") === "1") {
+        ui.entered = true;
+        ui.activeTab = "admin";
+        focusOrderId = String(qs.get("order") || "").slice(0, 60);
+      }
+    } catch (e) {}
+    /* Telegram ichida ochilgan bo'lsa — butun ekranga yoyamiz */
+    try {
+      if (/tgWebApp/.test(window.location.hash) || window.TelegramWebviewProxy) {
+        var tgs = document.createElement("script");
+        tgs.src = "https://telegram.org/js/telegram-web-app.js";
+        tgs.onload = function () { try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {} };
+        document.head.appendChild(tgs);
+      }
+    } catch (e) {}
+  })();
 
   function saveUi() {
     var copy = JSON.parse(JSON.stringify(ui));
@@ -1467,7 +1559,9 @@
     myOrders: {},    // mijozning o'z buyurtmalari (id bo'yicha)
     audit: [],
     ready: false,
-    error: ""
+    error: "",
+    loadedStores: {},
+    mineLoaded: !CLOUD
   };
   var staff = null;   // { role, store, label }
   var busy = false;
@@ -1488,6 +1582,11 @@
     var code = e && e.code ? String(e.code) : "";
     if (code.indexOf("permission-denied") !== -1) return "Ruxsat yo‘q. Qayta kiring yoki adminga murojaat qiling.";
     if (code.indexOf("unavailable") !== -1) return "Internet aloqasi yo‘q. Qayta urinib ko‘ring.";
+    if (code === "aborted" || code === "failed-precondition" || code === "deadline-exceeded") return "Hozir buyurtmalar ko‘p — server band. Bir necha soniyadan keyin yana bosing.";
+    if (code.indexOf("resource-exhausted") !== -1) return "Server bugungi bepul chegarasiga yetdi. Birozdan keyin urinib ko‘ring yoki adminga xabar bering.";
+    if (code === "auth/too-many-requests") return "Bir xil internetdan juda ko‘p urinish bo‘ldi. 1–2 daqiqadan keyin yoki mobil internet orqali qayta urinib ko‘ring.";
+    if (code === "auth/network-request-failed") return "Internet aloqasi yo‘q. Qayta urinib ko‘ring.";
+    if (code === "auth/operation-not-allowed" || code === "auth/admin-restricted-operation") return "Firebase'da Anonymous kirish yoqilmagan.";
     if (code.indexOf("auth/") === 0) return "Email yoki parol noto‘g‘ri.";
     return (e && e.message) ? e.message : "Xatolik yuz berdi. Qayta urinib ko‘ring.";
   }
@@ -1556,6 +1655,8 @@
     }
     function emit() {
       data.products = db.products.slice();
+      data.loadedStores["*"] = true;
+      for (var ls = 0; ls < STORES.length; ls++) data.loadedStores[STORES[ls].id] = true;
       setStaffOrders(staff ? db.orders.slice() : []);
       data.myOrders = {};
       for (var i = 0; i < db.orders.length; i++) {
@@ -1585,8 +1686,11 @@
 
     return {
       mode: "local",
+      getTelegram: function () { return Promise.resolve(null); },
+      saveTelegram: function () { return Promise.reject(new Error("Bu faqat Firebase ulangan saytda ishlaydi.")); },
       start: function () { emit(); },
       refresh: function () { emit(); },
+      syncProducts: function () {},
       login: function (role, pw) {
         if (DEMO_PASSWORDS[role] && pw === DEMO_PASSWORDS[role]) {
           staff = { role: role, store: "all", label: ROLE_LABELS[role] };
@@ -1643,6 +1747,7 @@
             createdAt: Date.now()
           };
           db.orders.unshift(order);
+          orderNumberById[order.id] = order.orderNumber;
           db.audit.unshift({ time: hhmm(Date.now()), text: "Yangi buyurtma: " + order.orderNumber + " (" + order.storeLabel + ") — " + formatSom(total) });
           created.push(order.id);
         }
@@ -1738,8 +1843,9 @@
         var m = {};
         snap.docs.forEach(function (d) { m[d.id] = withId(d); });
         data.myOrders = m;
+        data.mineLoaded = true;
         render();
-      }, function () {});
+      }, function () { data.mineLoaded = true; render(); });
     }
 
     function url(m) {
@@ -1772,8 +1878,70 @@
       }
     }
 
+    var productSubs = {};
+    var productByStore = {};
+    function publishProducts() {
+      var all = [];
+      for (var k in productByStore) if (Object.prototype.hasOwnProperty.call(productByStore, k)) all = all.concat(productByStore[k]);
+      all.sort(function (a, b) { return tsMs(b.createdAt) - tsMs(a.createdAt); });
+      data.products = all;
+    }
+    function subscribeStore(storeId) {
+      if (productSubs[storeId]) return;
+      var q = storeId === "*" ? F.collection(fs, "products") : F.query(F.collection(fs, "products"), F.where("store", "==", storeId));
+      productSubs[storeId] = F.onSnapshot(q, function (snap) {
+        var docs = snap.docs.map(withId);
+        if (storeId === "*") {
+          productByStore = { "*": docs };
+          for (var s2 in productSubs) {
+            if (s2 !== "*" && Object.prototype.hasOwnProperty.call(productSubs, s2)) { try { productSubs[s2](); } catch (e) {} delete productSubs[s2]; }
+          }
+          for (var i = 0; i < STORES.length; i++) data.loadedStores[STORES[i].id] = true;
+        } else if (productSubs["*"]) {
+          return;
+        } else {
+          productByStore[storeId] = docs;
+        }
+        data.loadedStores[storeId] = true;
+        data.ready = true;
+        data.error = "";
+        publishProducts();
+        render();
+      }, function (e) {
+        data.ready = true;
+        data.loadedStores[storeId] = true;
+        data.error = errText(e);
+        render();
+      });
+    }
+    function ensureUser() {
+      if (auth && auth.currentUser) {
+        uid = auth.currentUser.uid;
+        return Promise.resolve(uid);
+      }
+      return F.signInAnonymously(auth).then(function (cred) {
+        uid = cred && cred.user ? cred.user.uid : (auth.currentUser ? auth.currentUser.uid : null);
+        return uid;
+      });
+    }
+
+    var tgCache = null, tgCacheAt = 0;
     var api = {
       mode: "cloud",
+      /* Qo'shimcha Telegram qabul qiluvchilar (admin paneldan qo'shiladi, kodni o'zgartirmasdan) */
+      getTelegram: function () {
+        if (!fs) return Promise.resolve(null);
+        if (tgCache && Date.now() - tgCacheAt < 60000) return Promise.resolve(tgCache);
+        return F.getDoc(F.doc(fs, "meta", "telegram")).then(function (d) {
+          tgCache = d.exists() ? d.data() : { courier: [], admin: [] };
+          tgCacheAt = Date.now();
+          return tgCache;
+        }, function () { return null; });
+      },
+      saveTelegram: function (cfg) {
+        if (!fs) return Promise.reject(new Error("Server hali yuklanmadi."));
+        return F.setDoc(F.doc(fs, "meta", "telegram"), cfg).then(function () { tgCache = cfg; tgCacheAt = Date.now(); });
+      },
       start: function () {
         Promise.all([import(url("app")), import(url("firestore")), import(url("auth"))]).then(function (mods) {
           F = Object.assign({}, mods[0], mods[1], mods[2]);
@@ -1781,19 +1949,7 @@
           fs = F.getFirestore(app);
           auth = F.getAuth(app);
 
-          F.onSnapshot(F.collection(fs, "products"), function (snap) {
-            data.products = snap.docs.map(withId).sort(function (a, b) {
-              return tsMs(b.createdAt) - tsMs(a.createdAt);
-            });
-            data.ready = true;
-            data.error = "";
-            render();
-          }, function (e) {
-            data.ready = true;
-            data.error = errText(e);
-            render();
-          });
-
+          api.syncProducts();
           api.refresh();
 
           F.onAuthStateChanged(auth, function (user) {
@@ -1805,14 +1961,17 @@
               /* Mijoz uchun yashirin (anonim) hisob: buyurtmalari shu hisobga bog'lanadi */
               staff = null;
               uid = null;
+              data.mineLoaded = !(ui.myOrderIds && ui.myOrderIds.length);
               render();
-              F.signInAnonymously(auth).catch(function () {
-                data.error = "Firebase'da Anonymous kirish yoqilmagan (yo‘riqnoma, 4-qadam).";
-                render();
-              });
+              /* Anonim hisob faqat buyurtma berilganda ochiladi (Firebase: 1 IP dan soatiga 100 ta yangi hisob chegarasi).
+                 Avval buyurtma bergan mijoz uchun — kuzatish ishlashi uchun darhol ochamiz. */
+              if (ui.myOrderIds && ui.myOrderIds.length) {
+                ensureUser().catch(function (e) { showToast(errText(e)); });
+              }
               return;
             }
             uid = user.uid;
+            data.mineLoaded = false;
             watchMine();
             if (user.isAnonymous) {
               staff = null;
@@ -1829,6 +1988,11 @@
               var sd = s.data();
               staff = { role: sd.role, store: sd.store || "all", label: sd.name || user.email };
               watchStaff();
+              if (justLoggedIn) { justLoggedIn = false; api.addAudit("Boshqaruv Markazi ochildi: " + staff.label); }
+              if (staff.role === "admin") {
+                tgCache = null;
+                api.getTelegram().then(function (c) { if (c) { ui.tgCfg = c; saveUi(); render(); } });
+              }
               render();
             }, function (e) { showToast(errText(e)); });
           });
@@ -1839,6 +2003,21 @@
         });
       },
       refresh: function () {},
+      syncProducts: function () {
+        if (!fs) return;
+        if (productSubs["*"]) return;
+        var need = {};
+        if (staff) need["*"] = true;
+        if (ui.selectedStore) need[ui.selectedStore] = true;
+        for (var i = 0; i < ui.cart.length; i++) {
+          if (ui.cart[i].store) need[ui.cart[i].store] = true;
+          else need["*"] = true;
+        }
+        if (need["*"]) { subscribeStore("*"); return; }
+        var keys = Object.keys(need);
+        if (keys.length === 0 && !data.ready) { data.ready = true; }
+        for (var k = 0; k < keys.length; k++) subscribeStore(keys[k]);
+      },
       login: function (email, pw) {
         if (!auth) return Promise.reject(new Error("Server hali yuklanmadi."));
         return F.signInWithEmailAndPassword(auth, String(email || "").trim(), pw);
@@ -1847,8 +2026,10 @@
         return auth ? F.signOut(auth) : Promise.resolve();
       },
       placeOrders: function (common, byStore) {
-        if (!uid) return Promise.reject(new Error("Server hali tayyor emas. Bir necha soniyadan keyin qayta urinib ko‘ring."));
-        return F.runTransaction(fs, function (tx) {
+        if (!auth || !fs) return Promise.reject(new Error("Server hali tayyor emas. Bir necha soniyadan keyin qayta urinib ko‘ring."));
+        var numbers = {};
+        return ensureUser().then(function () { return F.runTransaction(fs, function (tx) {
+          numbers = {};
           var counterRef = F.doc(fs, "meta", "counter");
           var limitRef = F.doc(fs, "limits", uid);
           var keys = Object.keys(byStore);
@@ -1900,6 +2081,7 @@
               }
               seq += 1;
               var ref = orderRefs[sKey];
+              numbers[ref.id] = "#YTK-" + (1000 + seq);
               tx.set(ref, {
                 customerUid: uid,
                 orderNumber: "#YTK-" + (1000 + seq),
@@ -1922,9 +2104,16 @@
             tx.set(limitRef, { last: F.serverTimestamp() });
             return created;
           });
+        }, { maxAttempts: 10 }); }).then(function (created) {
+          for (var nk in numbers) if (Object.prototype.hasOwnProperty.call(numbers, nk)) orderNumberById[nk] = numbers[nk];
+          return created;
         }).catch(function (e) {
           if (e && e.code && String(e.code).indexOf("permission-denied") !== -1) {
-            throw new Error("Buyurtmalar orasida 20 soniya kuting va qayta urinib ko‘ring.");
+            var since = Date.now() - (Number(ui.lastOrderAt) || 0);
+            if (since < ORDER_GAP_MS + 5000) {
+              throw new Error("Buyurtmalar orasida 20 soniya kuting va qayta urinib ko‘ring.");
+            }
+            throw new Error("Buyurtma qabul qilinmadi. Sahifani yangilab, qayta urinib ko‘ring.");
           }
           throw e;
         });
@@ -1988,8 +2177,8 @@
         return F.updateDoc(F.doc(fs, "orders", id), { rating: r });
       },
       addAudit: function (text) {
-        if (!fs || !staff) return;
-        F.addDoc(F.collection(fs, "audit"), { text: text, by: staff.label, at: F.serverTimestamp() }).catch(function () {});
+        if (!fs || !staff) return Promise.resolve();
+        return F.addDoc(F.collection(fs, "audit"), { text: text, by: staff.label, at: F.serverTimestamp() }).catch(function () {});
       }
     };
     return api;
@@ -2035,14 +2224,18 @@
     } else if (foundIdx !== -1) {
       ui.cart[foundIdx].qty = qty;
     } else {
-      ui.cart.push({ productId: productId, qty: qty });
+      ui.cart.push({ productId: productId, qty: qty, store: prod.store });
     }
   }
   /* O'chirilgan mahsulotlarni savatdan tozalash */
   function pruneCart() {
-    if (!data.ready || data.products.length === 0) return;
+    if (!data.ready) return;
     for (var i = ui.cart.length - 1; i >= 0; i--) {
-      if (!findProduct(ui.cart[i].productId)) ui.cart.splice(i, 1);
+      var ce = ui.cart[i];
+      if (!ce.store) { var fp = findProduct(ce.productId); if (fp) ce.store = fp.store; }
+      /* Faqat shu do'kon mahsulotlari yuklangan bo'lsa tekshiramiz */
+      var loaded = ce.store ? !!data.loadedStores[ce.store] : !!data.loadedStores["*"];
+      if (loaded && !findProduct(ce.productId)) ui.cart.splice(i, 1);
     }
   }
 
@@ -2073,10 +2266,66 @@
   /* ===== Yangi buyurtma ovozi (sotuvchi va kuryer paneli ochiq turganda) ===== */
   var seenOrderIds = null;
   var audioCtx = null;
+  var alertAudio = null;
+  var alertTimer = null;
+  var alertLeft = 0;
+  var titleTimer = null;
+  var baseTitle = document.title;
+  var wakeLock = null;
 
-  function beep() {
+  /* Qo'ng'iroq ovozini (WAV) dasturning o'zida yasaymiz: tashqi fayl kerak emas */
+  function buildChimeUrl() {
+    var rate = 22050, dur = 1.1, n = Math.floor(rate * dur);
+    var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    function str(o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }
+    str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, n * 2, true);
+    var notes = [[0, 988], [0.28, 1319], [0.56, 1568]];
+    for (var i = 0; i < n; i++) {
+      var t = i / rate, x = 0;
+      for (var k = 0; k < notes.length; k++) {
+        var st = notes[k][0];
+        if (t >= st) { var tt = t - st; x += Math.sin(2 * Math.PI * notes[k][1] * tt) * Math.exp(-tt * 5.5); }
+      }
+      x = Math.max(-1, Math.min(1, x * 0.55));
+      v.setInt16(44 + i * 2, x * 32767, true);
+    }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+
+  function getAlertAudio() {
+    if (!alertAudio) {
+      try {
+        alertAudio = new Audio(buildChimeUrl());
+        alertAudio.preload = "auto";
+        alertAudio.volume = 1;
+      } catch (e) { alertAudio = null; }
+    }
+    return alertAudio;
+  }
+
+  function playChimeOnce() {
+    var a = getAlertAudio();
+    var played = false;
+    if (a) {
+      try {
+        a.muted = false;
+        a.currentTime = 0;
+        var pr = a.play();
+        played = true;
+        if (pr && pr.catch) pr.catch(function () { webBeep(); });
+      } catch (e) { played = false; }
+    }
+    if (!played) webBeep();
+    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
+  }
+
+  function webBeep() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume();
       var t = audioCtx.currentTime;
       [0, 0.22].forEach(function (offset) {
         var osc = audioCtx.createOscillator();
@@ -2091,16 +2340,70 @@
         osc.stop(t + offset + 0.2);
       });
     } catch (e) {}
-    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
   }
 
-  /* Brauzer ovozni faqat birinchi bosishdan keyin ruxsat beradi */
-  document.addEventListener("touchstart", unlockAudio, { passive: true });
+  /* Yangi buyurtma: ovoz 4 marta (har 3 soniyada) yoki xodim ekranga tegguncha takrorlanadi */
+  function beep() {
+    stopAlert();
+    alertLeft = 4;
+    playChimeOnce();
+    alertTimer = setInterval(function () {
+      alertLeft--;
+      if (alertLeft <= 0) { stopAlert(); return; }
+      playChimeOnce();
+    }, 3000);
+    flashTitle();
+  }
+
+  function stopAlert() {
+    if (alertTimer) { clearInterval(alertTimer); alertTimer = null; }
+    alertLeft = 0;
+  }
+
+  function flashTitle() {
+    if (titleTimer) clearInterval(titleTimer);
+    var on = false, count = 0;
+    titleTimer = setInterval(function () {
+      on = !on; count++;
+      document.title = on ? "🔔 Yangi buyurtma!" : baseTitle;
+      if (count > 20 || !document.hidden && count > 6) { clearInterval(titleTimer); titleTimer = null; document.title = baseTitle; }
+    }, 1000);
+  }
+
+  /* Xodim panelida ekran o'chib qolmasin (iPhone iOS 16.4+, Android Chrome) */
+  function keepScreenOn() {
+    try {
+      if (!staff || !navigator.wakeLock || wakeLock) return;
+      navigator.wakeLock.request("screen").then(function (lock) {
+        wakeLock = lock;
+        lock.addEventListener("release", function () { wakeLock = null; });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) keepScreenOn();
+  });
+
+  /* Brauzer ovozni faqat birinchi bosishdan keyin ruxsat beradi: shu bosishda ovozni "ochib" qo'yamiz */
+  var audioUnlocked = false;
+  document.addEventListener("touchend", unlockAudio, true);
   document.addEventListener("click", unlockAudio, true);
   function unlockAudio() {
+    if (alertTimer) stopAlert();
+    keepScreenOn();
+    if (audioUnlocked) return;
+    try {
+      var a = getAlertAudio();
+      if (a) {
+        a.muted = true;
+        var pr = a.play();
+        var done = function () { try { a.pause(); a.currentTime = 0; a.muted = false; } catch (e) {} audioUnlocked = true; };
+        if (pr && pr.then) pr.then(done).catch(function () {}); else done();
+      }
+    } catch (e) {}
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume();
     } catch (e) {}
   }
 
@@ -2118,14 +2421,20 @@
     }
     var fresh = 0;
     var ids = {};
+    var seenBefore = seenOrderIds || {};
     for (var i = 0; i < list.length; i++) {
       ids[list[i].id] = true;
       if (seenOrderIds && !seenOrderIds[list[i].id] && relevantForStaff(list[i]) && !list[i].cancelled) fresh++;
     }
     seenOrderIds = ids;
     if (fresh > 0) {
+      var nums = [];
+      for (var f = 0; f < list.length; f++) {
+        if (!seenBefore[list[f].id] && relevantForStaff(list[f]) && !list[f].cancelled) nums.push(list[f].orderNumber);
+      }
+      var prevCount = newOrderAlert ? newOrderAlert.count : 0;
+      newOrderAlert = { count: prevCount + fresh, numbers: ((newOrderAlert && newOrderAlert.numbers) || []).concat(nums).slice(-6) };
       beep();
-      showToast("Yangi buyurtma keldi! (" + fresh + " ta)");
     }
   }
 
@@ -2190,7 +2499,7 @@
       '  </div>' +
       '  <div class="partner-box">' +
       '    <div class="partner-title">Do‘kon, kafe yoki oshxonangiz bormi?</div>' +
-      '    <p class="partner-text">YETKAZ‘ga qo‘shiling: mahsulotlaringizni o‘zingiz qo‘shasiz, buyurtmalar telefoningizga tushadi. Ulanish uchun yozing:</p>' +
+      '    <p class="partner-text">Hamkor bo‘ling — Telegram’da yozing:</p>' +
       '    <a class="partner-link" href="https://t.me/ozodbekvaliyevv" target="_blank" rel="noopener noreferrer">&#9992;&#65039; @ozodbekvaliyevv</a>' +
       '  </div>' +
       '</div>'
@@ -2246,7 +2555,7 @@
     }
 
     var prodsHtml = "";
-    if (!data.ready) {
+    if (!data.ready || (!data.loadedStores[storeKey] && !data.loadedStores["*"])) {
       prodsHtml = '<div class="card" style="text-align:center; padding:24px 16px;"><p class="muted-note">Mahsulotlar yuklanmoqda&hellip;</p></div>';
     } else if (list.length === 0) {
       prodsHtml =
@@ -2256,7 +2565,8 @@
         '</div>';
     } else {
       prodsHtml = '<div class="prod-grid">';
-      for (var j = 0; j < list.length; j++) {
+      var shown = Math.min(list.length, catalogLimit);
+      for (var j = 0; j < shown; j++) {
         var item = list[j];
         var inCart = getCartQty(item.id);
         var stockNum = Math.max(0, Number(item.stock) || 0);
@@ -2264,7 +2574,7 @@
         var imgSrc = item.img && String(item.img).trim() ? item.img : fallbackSrc;
         prodsHtml +=
           '<div class="prod-card">' +
-            '<img class="prod-img" src="' + escapeHtml(imgSrc) + '" onerror="this.onerror=null;this.src=\'' + fallbackSrc + '\'" alt="' + escapeHtml(item.name) + '" />' +
+            '<img class="prod-img" loading="lazy" decoding="async" src="' + escapeHtml(imgSrc) + '" onerror="this.onerror=null;this.src=\'' + fallbackSrc + '\'" alt="' + escapeHtml(item.name) + '" />' +
             '<div class="prod-body">' +
               '<div>' +
                 '<div class="prod-meta">' + escapeHtml(item.category) + ' &bull; Qoldiq: ' + stockNum + ' ta</div>' +
@@ -2287,6 +2597,9 @@
           '</div>';
       }
       prodsHtml += '</div>';
+      if (list.length > shown) {
+        prodsHtml += '<button type="button" class="secondary-btn more-btn" data-action="show-more">Yana ko‘rsatish (' + (list.length - shown) + ' ta qoldi)</button>';
+      }
     }
 
     return (
@@ -2343,15 +2656,15 @@
     }
 
     var zoneGroupTabs = [
-      { id: "ttj", label: "TTJ (1-6)" },
-      { id: "dxsh", label: "DXSH (7-10)" },
+      { id: "ttj", label: "TTJ (1–5)" },
+      { id: "dxsh", label: "DXSH (7–9)" },
       { id: "campus", label: "Kutubxona" },
       { id: "renesans", label: "Renesans" }
     ];
-    var zgHtml = '<div class="pills-row">';
+    var zgHtml = '<div class="zone-groups">';
     for (var z = 0; z < zoneGroupTabs.length; z++) {
       var zg = zoneGroupTabs[z];
-      zgHtml += '<button type="button" class="pill-btn ' + (c.zoneGroup === zg.id ? "active" : "") + '" data-action="set-zone-group" data-zg="' + zg.id + '">' + zg.label + '</button>';
+      zgHtml += '<button type="button" class="zone-group-btn ' + (c.zoneGroup === zg.id ? "active" : "") + '" data-action="set-zone-group" data-zg="' + zg.id + '">' + zg.label + '</button>';
     }
     zgHtml += '</div>';
 
@@ -2360,7 +2673,7 @@
     var placesHtml = '<div class="' + gridCls + '">';
     for (var p = 0; p < places.length; p++) {
       var pl = places[p];
-      placesHtml += '<button type="button" class="zone-btn ' + (c.place === pl ? "active" : "") + '" data-action="set-place" data-place="' + escapeHtml(pl) + '">' + escapeHtml(pl) + '</button>';
+      placesHtml += '<button type="button" class="zone-btn ' + (c.place === pl ? "active" : "") + '" data-action="set-place" data-place="' + escapeHtml(pl) + '">' + (c.place === pl ? '<span class="zone-check">&#10003;</span>' : '') + escapeHtml(pl) + '</button>';
     }
     placesHtml += '</div>';
 
@@ -2378,14 +2691,14 @@
           zgHtml +
           placesHtml +
           '<input type="text" class="text-input" placeholder="Xona raqami yoki izoh (Ixtiyoriy)" maxlength="80" value="' + escapeHtml(c.room) + '" data-bind="checkout.room" style="margin-bottom:8px;" />' +
-          '<div style="font-size:12.5px; color:var(--green-800); font-weight:800; background:var(--green-50); padding:9px 11px; border-radius:11px;">Manzil: ' + escapeHtml(buildAddressString()) + '</div>' +
+          '<div class="addr-summary"><span class="addr-pin">&#128205;</span><span><small>Yetkazish manzili</small>' + escapeHtml(buildAddressString()) + '</span></div>' +
         '</div>' +
         '<div class="card">' +
           '<h3 class="section-title">3. Aloqa va To‘lov</h3>' +
           '<label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">Ismingiz *</label>' +
           '<input type="text" class="text-input" placeholder="Ismingizni kiriting" maxlength="60" value="' + escapeHtml(c.customerName) + '" data-bind="checkout.customerName" style="margin-bottom:10px;" />' +
           '<label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">Telefon raqamingiz *</label>' +
-          '<input type="tel" inputmode="tel" autocomplete="tel" maxlength="17" class="text-input" placeholder="+998 90 123 45 67" value="' + escapeHtml(c.customerPhone) + '" data-bind="checkout.customerPhone" style="margin-bottom:10px;" />' +
+          '<input type="tel" inputmode="tel" autocomplete="tel" class="text-input" placeholder="+998 90 123 45 67" value="' + escapeHtml(c.customerPhone) + '" data-bind="checkout.customerPhone" style="margin-bottom:10px;" />' +
           '<div class="zone-grid-2">' +
             '<button type="button" class="zone-btn ' + (c.paymentMethod === "Naqd pul" ? "active" : "") + '" data-action="set-pay" data-pay="Naqd pul">Naqd pul</button>' +
             '<button type="button" class="zone-btn ' + (c.paymentMethod === "Click / Payme" ? "active" : "") + '" data-action="set-pay" data-pay="Click / Payme">Click / Payme</button>' +
@@ -2405,7 +2718,7 @@
     if (mine.length === 0) {
       return (
         '<div class="card" style="text-align:center; padding:24px 16px;">' +
-          '<h3 style="margin:0 0 6px;">' + (ui.myOrderIds.length && !data.ready ? "Yuklanmoqda&hellip;" : "Faol buyurtmalar yo‘q") + '</h3>' +
+          '<h3 style="margin:0 0 6px;">' + (ui.myOrderIds.length && !data.mineLoaded ? "Yuklanmoqda&hellip;" : "Faol buyurtmalar yo‘q") + '</h3>' +
           '<p class="muted-note">Buyurtma berishingiz bilanoq jonli kuzatish oynasi shu yerda ishlaydi.</p>' +
           '<button type="button" class="primary-btn" data-action="go-stores">Do‘konlarga o‘tish</button>' +
         '</div>'
@@ -2564,8 +2877,15 @@
     if (myProducts.length === 0) {
       prodListHtml = '<p class="muted-note">Hali mahsulot yo‘q. Yuqoridagi forma orqali mahsulot qo‘shing.</p>';
     } else {
-      for (var p = 0; p < myProducts.length; p++) {
-        var it = myProducts[p];
+      var sq = String(ui.sellerSearch || "").trim().toLowerCase();
+      var sellerList = [];
+      for (var sp = 0; sp < myProducts.length; sp++) {
+        if (!sq || String(myProducts[sp].name || "").toLowerCase().indexOf(sq) !== -1) sellerList.push(myProducts[sp]);
+      }
+      var sellerShown = Math.min(sellerList.length, sellerLimit);
+      if (sellerList.length === 0) prodListHtml = '<p class="muted-note">Bu nom bo‘yicha mahsulot topilmadi.</p>';
+      for (var p = 0; p < sellerShown; p++) {
+        var it = sellerList[p];
         prodListHtml +=
           '<div class="order-card">' +
             '<div class="order-top">' +
@@ -2639,6 +2959,7 @@
             '<div class="stat-card"><div class="stat-label">Sotilgan mahsulot</div><div class="stat-val">' + totalSoldUnits + ' dona</div></div>' +
             '<div class="stat-card"><div class="stat-label">Sotuv tushumi</div><div class="stat-val">' + formatSom(totalSellerRev) + '</div></div>' +
           '</div>' +
+          '<div class="alert-bar"><span>&#128276; Yangi buyurtma kelsa ovoz chalinadi. Sahifani ochiq qoldiring.</span><button type="button" class="alert-test" data-action="test-sound">Ovozni sinash</button></div>' +
         '</div>' +
         '<div class="card">' +
           '<h4 class="section-title">Yangi buyurtmalar (' + activeOrders.length + ')</h4>' +
@@ -2669,7 +2990,9 @@
         '</div>' +
         '<div class="card">' +
           '<h4 class="section-title">Mahsulotlar ro‘yxati (' + myProducts.length + ')</h4>' +
+          (myProducts.length > 8 ? '<input type="search" class="text-input" placeholder="Mahsulotni nomi bo‘yicha qidiring..." value="' + escapeHtml(ui.sellerSearch || "") + '" data-bind="sellerSearch" />' : '') +
           prodListHtml +
+          (myProducts.length > 0 && sellerLimit < myProducts.length && !String(ui.sellerSearch || "").trim() ? '<button type="button" class="secondary-btn more-btn" data-action="seller-more">Yana ko‘rsatish (' + (myProducts.length - Math.min(myProducts.length, sellerLimit)) + ' ta qoldi)</button>' : '') +
         '</div>' +
       '</div>'
     );
@@ -2685,12 +3008,21 @@
       else activeCount++;
     }
 
+    /* Faol buyurtmalar tepada (eng eskisi birinchi — avval shuni yetkazish kerak), tugaganlardan oxirgi 20 tasi */
+    var activeList = [], doneList = [];
+    for (var ci = 0; ci < data.orders.length; ci++) {
+      var co0 = data.orders[ci];
+      if (!co0.cancelled && (Number(co0.stageIndex) || 0) < 4) activeList.push(co0); else doneList.push(co0);
+    }
+    activeList.reverse();
+    var courierList = activeList.concat(doneList.slice(0, 20));
     var ordersHtml = "";
     if (data.orders.length === 0) {
       ordersHtml = '<div class="card"><p class="muted-note">Hozircha buyurtmalar kelib tushmagan.</p></div>';
     } else {
-      for (var j = 0; j < data.orders.length; j++) {
-        var ord = data.orders[j];
+      for (var j = 0; j < courierList.length; j++) {
+        var ord = courierList[j];
+        if (j === activeList.length && doneList.length) ordersHtml += '<h4 class="section-title" style="margin:14px 2px 8px;">Tugaganlar (oxirgi ' + Math.min(20, doneList.length) + ' ta)</h4>';
         var btn = "";
         if (ord.cancelled) {
           btn = '<div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--danger);">&#10005; Buyurtma bekor qilingan</div>';
@@ -2705,7 +3037,7 @@
         }
         var stIdx = Math.max(0, Math.min(STAGES.length - 1, Number(ord.stageIndex) || 0));
         ordersHtml +=
-          '<div class="order-card">' +
+          '<div class="order-card' + (ord.id === focusOrderId ? ' order-focus' : '') + '" id="ord-' + escapeHtml(ord.id) + '">' +
             '<div class="order-top">' +
               '<strong style="font-size:16px; color:var(--green-900);">' + escapeHtml(ord.orderNumber) + ' &bull; ' + escapeHtml(ord.storeLabel) + '</strong>' +
               '<span class="status-badge">' + (ord.cancelled ? "Bekor qilindi" : escapeHtml(STAGES[stIdx])) + '</span>' +
@@ -2730,17 +3062,63 @@
       '<div>' +
         '<div class="card">' +
           '<div class="section-title">' +
-            '<span>&#128757; ' + escapeHtml(staff.label) + ' &bull; Kuryer</span>' +
+            '<span>&#128757; ' + escapeHtml(staff.label) + '</span>' +
             '<button type="button" class="hdr-btn" data-action="lock-admin">Chiqish</button>' +
           '</div>' +
           '<div class="stat-grid" style="margin-bottom:0;">' +
             '<div class="stat-card"><div class="stat-label">Faol buyurtmalar</div><div class="stat-val">' + activeCount + ' ta</div></div>' +
             '<div class="stat-card"><div class="stat-label">Topshirilgan</div><div class="stat-val">' + deliveredCount + ' ta</div></div>' +
           '</div>' +
+          '<div class="alert-bar"><span>&#128276; Yangi buyurtma kelsa ovoz chalinadi. Sahifani ochiq qoldiring.</span><button type="button" class="alert-test" data-action="test-sound">Ovozni sinash</button></div>' +
         '</div>' +
         ordersHtml +
       '</div>'
     );
+  }
+
+  function tgSaved() {
+    var c = ui.tgCfg && typeof ui.tgCfg === "object" ? ui.tgCfg : {};
+    return { courier: Array.isArray(c.courier) ? c.courier : [], admin: Array.isArray(c.admin) ? c.admin : [], names: c.names && typeof c.names === "object" ? c.names : {} };
+  }
+
+  function renderTelegramCard() {
+    var cfg = tgSaved();
+    var rows = "";
+    var fixed = [].concat(TELEGRAM.courier || [], TELEGRAM.admin || []);
+    var shownFixed = [];
+    for (var i = 0; i < fixed.length; i++) {
+      if (shownFixed.indexOf(String(fixed[i])) !== -1) continue;
+      shownFixed.push(String(fixed[i]));
+      rows += '<div class="tg-row"><span>&#128274; ' + escapeHtml(fixed[i]) + ' <small>(kodda, doimiy)</small></span></div>';
+    }
+    var roles = [["courier", "Kuryer"], ["admin", "Admin"]];
+    for (var r = 0; r < roles.length; r++) {
+      var arr = cfg[roles[r][0]];
+      for (var j = 0; j < arr.length; j++) {
+        rows += '<div class="tg-row"><span>' + (roles[r][0] === "courier" ? "&#128757;" : "&#128737;&#65039;") + ' ' + escapeHtml(cfg.names[arr[j]] || arr[j]) + ' <small>(' + roles[r][1] + ' &bull; ' + escapeHtml(arr[j]) + ')</small></span>' +
+          '<button type="button" class="danger-btn" data-action="tg-remove" data-role="' + roles[r][0] + '" data-chat="' + escapeHtml(arr[j]) + '">O‘chirish</button></div>';
+      }
+    }
+    var found = "";
+    if (tgFound && tgFound.length === 0) {
+      found = '<p class="muted-note" style="margin-top:8px;">Hech kim topilmadi. Kuryer telefonida @yetkaz_fdtu_bot ni ochib <b>Start</b> (yoki biror so‘z yozib) yuborsin, keyin qayta bosing. Bot faqat oxirgi 24 soatdagi yozuvlarni ko‘radi.</p>';
+    } else if (tgFound) {
+      for (var k = 0; k < tgFound.length; k++) {
+        var u = tgFound[k];
+        found += '<div class="tg-row"><span><b>' + escapeHtml(u.name) + '</b> <small>' + (u.username ? '@' + escapeHtml(u.username) + ' &bull; ' : '') + escapeHtml(u.id) + '</small></span>' +
+          '<span style="display:flex; gap:6px;">' +
+            '<button type="button" class="hdr-btn" data-action="tg-add" data-role="courier" data-chat="' + escapeHtml(u.id) + '" data-name="' + escapeHtml(u.name) + '">Kuryer</button>' +
+            '<button type="button" class="hdr-btn" data-action="tg-add" data-role="admin" data-chat="' + escapeHtml(u.id) + '" data-name="' + escapeHtml(u.name) + '">Admin</button>' +
+          '</span></div>';
+      }
+    }
+    return '<div class="card">' +
+      '<h4 class="section-title">&#9993;&#65039; Telegram: zakaz kimga boradi</h4>' +
+      rows +
+      '<p class="muted-note" style="margin:8px 0;">Kuryerni qo‘shish: u @yetkaz_fdtu_bot ga <b>Start</b> bossin &rarr; siz pastdagi tugmani bosing &rarr; uning ismi yonidagi <b>Kuryer</b> ni tanlang.</p>' +
+      '<button type="button" class="secondary-btn" data-action="tg-find"' + (busy ? " disabled" : "") + '>Botga yozganlarni topish</button>' +
+      found +
+    '</div>';
   }
 
   function renderAdminPanel() {
@@ -2791,7 +3169,7 @@
     if (filtered.length === 0) {
       ordersHtml = '<p class="muted-note">Buyurtmalar topilmadi.</p>';
     } else {
-      for (var ao = 0; ao < filtered.length; ao++) {
+      for (var ao = 0; ao < Math.min(filtered.length, adminLimit); ao++) {
         var a = filtered[ao];
         var aIdx = Math.max(0, Math.min(STAGES.length - 1, Number(a.stageIndex) || 0));
         ordersHtml +=
@@ -2827,11 +3205,13 @@
             '<button type="button" class="danger-btn" data-action="lock-admin">Chiqish</button>' +
           '</div>' +
           '<div class="stat-grid">' +
-            '<div class="stat-card"><div class="stat-label">Umumiy aylanma (GMV)</div><div class="stat-val">' + formatSom(gmv) + '</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Umumiy aylanma (GMV)' + (data.orders.length >= 300 ? ' — oxirgi 300 ta' : '') + '</div><div class="stat-val">' + formatSom(gmv) + '</div></div>' +
             '<div class="stat-card"><div class="stat-label">Buyurtmalar</div><div class="stat-val">' + activeOrders + ' ta</div></div>' +
             storeStats +
           '</div>' +
+          '<div class="alert-bar"><span>&#9993;&#65039; Telegram bildirishnoma: kuryer va sotuvchilarga xabar boradi.</span><button type="button" class="alert-test" data-action="test-telegram">Sinash</button></div>' +
         '</div>' +
+        renderTelegramCard() +
         '<div class="card">' +
           '<h4 class="section-title">Eng ko‘p sotilgan mahsulotlar</h4>' +
           topHtml +
@@ -2840,6 +3220,7 @@
           '<h4 class="section-title">Buyurtmalar nazorati (' + filtered.length + ')</h4>' +
           '<input type="text" class="text-input" placeholder="ID, ism, telefon yoki manzil..." value="' + escapeHtml(ui.orderSearch) + '" data-bind="orderSearch" style="margin-bottom:10px;" />' +
           ordersHtml +
+          (filtered.length > adminLimit ? '<button type="button" class="secondary-btn more-btn" data-action="admin-more">Yana ko‘rsatish (' + (filtered.length - adminLimit) + ' ta qoldi)</button>' : '') +
         '</div>' +
         '<div class="card">' +
           '<h4 class="section-title">Audit jurnali</h4>' +
@@ -2849,8 +3230,24 @@
     );
   }
 
+  function renderOrderAlert() {
+    if (!newOrderAlert) return "";
+    return '<div class="order-alert" data-action="dismiss-alert" role="button">' +
+      '<div class="order-alert-bell">&#128276;</div>' +
+      '<div class="order-alert-body">' +
+        '<div class="order-alert-title">YANGI ZAKAZ KELDI! (' + newOrderAlert.count + ' ta)</div>' +
+        '<div class="order-alert-nums">' + escapeHtml(newOrderAlert.numbers.join(", ")) + '</div>' +
+        '<div class="order-alert-hint">Ko‘rdim — yopish uchun bosing</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   function renderAdminTab() {
     if (!staff) return renderLogin();
+    return renderStaffPanel();
+  }
+
+  function renderStaffPanel() {
     if (staff.role === "seller") return renderSellerPanel();
     if (staff.role === "courier") return renderCourierPanel();
     if (staff.role === "admin") {
@@ -2872,6 +3269,7 @@
     try {
       var appEl = document.getElementById("app");
       if (!appEl) return;
+      if (backend && backend.syncProducts) backend.syncProducts();
 
       /* Yozilayotgan maydonni yo'qotmaslik uchun fokusni eslab qolamiz */
       var act = document.activeElement;
@@ -2901,6 +3299,7 @@
       if (data.error) {
         bodyHtml += '<div class="info-banner" style="margin:0 0 12px;">' + escapeHtml(data.error) + '</div>';
       }
+      if (staff) bodyHtml += renderOrderAlert();
       if (ui.activeTab === "home") {
         bodyHtml += ui.selectedStore ? renderStoreCatalog() : renderStoreChooser();
       } else if (ui.activeTab === "cart") {
@@ -2936,6 +3335,15 @@
         '</nav>' +
         (toastMsg ? '<div class="toast-bar">' + escapeHtml(toastMsg) + '</div>' : '');
 
+      if (focusOrderId && staff) {
+        var fEl = document.getElementById("ord-" + focusOrderId);
+        if (fEl && !focusScrolled) {
+          /* Telegram'dagi tugmadan kelgan zakazni bir marta ko'rsatamiz va 6 soniya ajratib turamiz */
+          focusScrolled = true;
+          try { fEl.scrollIntoView({ block: "center" }); } catch (e) {}
+          setTimeout(function () { focusOrderId = ""; render(); }, 6000);
+        }
+      }
       if (focusBind) {
         var el = document.querySelector('[data-bind="' + focusBind + '"]');
         if (el && el.tagName !== "SELECT") {
@@ -3014,7 +3422,10 @@
     }
     setBound(bind, target.value);
     saveUi();
-    if (bind === "searchQuery" || bind === "orderSearch") render();
+    if (bind === "searchQuery") catalogLimit = 30;
+    if (bind === "sellerSearch") sellerLimit = 40;
+    if (bind === "orderSearch") adminLimit = 50;
+    if (bind === "searchQuery" || bind === "orderSearch" || bind === "sellerSearch") render();
   });
 
   document.body.addEventListener("change", function (e) {
@@ -3028,13 +3439,15 @@
         var imgEl = new Image();
         imgEl.onload = function () {
           try {
-            var ratio = Math.min(640 / (imgEl.width || 640), 480 / (imgEl.height || 480), 1);
+            var ratio = Math.min(360 / (imgEl.width || 360), 360 / (imgEl.height || 360), 1);
             var canvas = document.createElement("canvas");
             canvas.width = Math.max(1, Math.round((imgEl.width || 640) * ratio));
             canvas.height = Math.max(1, Math.round((imgEl.height || 480) * ratio));
             var ctx = canvas.getContext("2d");
             ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
-            ui.sellerForm.img = canvas.toDataURL("image/jpeg", 0.78);
+            var q = 0.72, out = canvas.toDataURL("image/jpeg", q);
+            while (out.length > 45000 && q > 0.4) { q -= 0.08; out = canvas.toDataURL("image/jpeg", q); }
+            ui.sellerForm.img = out;
             saveUi();
             showToast("Rasm yuklandi!");
           } catch (err) {
@@ -3061,12 +3474,150 @@
     if (busy) return;
     var L = ui.login;
     var p = CLOUD ? backend.login(L.email, L.pwInput) : backend.login(L.selectedRole, L.pwInput);
+    if (CLOUD) justLoggedIn = true;
     run(p).then(function () {
       ui.login.pwInput = "";
       saveUi();
-      if (staff) backend.addAudit("Boshqaruv Markazi ochildi: " + staff.label);
+      /* DEMO: rol darhol ma'lum. Firebase: audit rol yuklangach yoziladi */
+      if (!CLOUD && staff) backend.addAudit("Boshqaruv Markazi ochildi: " + staff.label);
       render();
-    }, function () {});
+    }, function () { justLoggedIn = false; });
+  }
+
+  /* Telegram'ga ishonchli yuborish: bitta chatga soniyasiga ~1 xabar chegarasi bor.
+     Ko'p buyurtma bir vaqtda tushsa Telegram 429 qaytaradi — shunda aytilgan vaqtcha kutib qayta yuboramiz. */
+  function tgApi(method) {
+    return "https://api.telegram.org/bot" + TELEGRAM.token + "/" + method;
+  }
+
+  /* Bitta so'rov: req = { url, body (FormData yoki null) }, fallback = 400 xatoda yuboriladigan soddaroq so'rov */
+  function tgDeliver(req, attempt, noCors, fallback) {
+    var wait = function (sec) {
+      if (attempt >= 20) return;
+      /* Har xil mijozlar bir paytda qayta urinmasligi uchun tasodifiy kechikish */
+      setTimeout(function () { tgDeliver(req, attempt + 1, noCors, fallback); }, Math.round(sec * 1000 + Math.random() * Math.min(20000, 4000 + attempt * 2000)));
+    };
+    var init = req.body ? { method: "POST", body: req.body } : { keepalive: true };
+    if (noCors) {
+      init.mode = "no-cors";
+      /* Javobni o'qib bo'lmaydigan holat: faqat internet xatosida qayta urinamiz */
+      fetch(req.url, init).catch(function () { wait(Math.min(60, Math.pow(2, attempt + 1))); });
+      return;
+    }
+    fetch(req.url, init).then(function (res) {
+      return res.json().then(function (j) {
+        if (j && j.ok) return;
+        var code = (j && j.error_code) || res.status;
+        if (code === 429) {
+          var ra = j && j.parameters && j.parameters.retry_after ? Number(j.parameters.retry_after) : 3;
+          wait(Math.max(1, ra));
+        } else if (code >= 500) {
+          wait(Math.min(60, Math.pow(2, attempt + 1)));
+        } else if (code === 400 && fallback) {
+          /* Rasm yoki tugma qabul qilinmasa — oddiy matn bilan baribir yetkazamiz */
+          tgDeliver(fallback, 0, false, fallback.fallback || null);
+        }
+        /* 401/403 — token yoki chat noto'g'ri: qayta urinish foydasiz */
+      }, function () {
+        if (res.status === 429 || res.status >= 500) wait(Math.min(60, Math.pow(2, attempt + 1)));
+      });
+    }, function () {
+      /* CORS yoki internet xatosi: o'qilmaydigan rejimga o'tamiz */
+      tgDeliver(req, attempt, true, null);
+    });
+  }
+
+  function tgTextReq(id, text, markup) {
+    return { url: tgApi("sendMessage") + "?chat_id=" + encodeURIComponent(id) + "&disable_web_page_preview=true&text=" + encodeURIComponent(text) +
+      (markup ? "&reply_markup=" + encodeURIComponent(JSON.stringify(markup)) : ""), body: null };
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(",");
+    var mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+    var bin = atob(parts[1] || "");
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  /* opts: { markupFor: function(chatId) -> reply_markup, photo: dataURL yoki https havola } */
+  function tgSend(chatIds, text, opts) {
+    if (!TELEGRAM.token || !chatIds || !chatIds.length) return;
+    opts = opts || {};
+    for (var i = 0; i < chatIds.length; i++) {
+      var id = String(chatIds[i] || "").trim();
+      if (!id) continue;
+      var markup = opts.markupFor ? opts.markupFor(id) : null;
+      var plain = tgTextReq(id, text, null);
+      var req = tgTextReq(id, text, markup);
+      if (markup) req.fallback = plain; /* rasm → matn+tugma → oddiy matn */
+      try {
+        var photo = opts.photo || "";
+        if (photo && text.length <= 1000 && (photo.indexOf("data:image/") === 0 || photo.indexOf("https://") === 0)) {
+          var fd = new FormData();
+          fd.append("chat_id", id);
+          fd.append("caption", text);
+          if (markup) fd.append("reply_markup", JSON.stringify(markup));
+          if (photo.indexOf("data:") === 0) fd.append("photo", dataUrlToBlob(photo), "mahsulot.jpg");
+          else fd.append("photo", photo);
+          tgDeliver({ url: tgApi("sendPhoto"), body: fd }, 0, false, markup ? req : plain);
+        } else {
+          tgDeliver(req, 0, false, markup ? plain : null);
+        }
+      } catch (e) {
+        try { tgDeliver(plain, 0, false, null); } catch (e2) {}
+      }
+    }
+  }
+
+  function notifyNewOrders(ids, snap, common) {
+    if (!TELEGRAM.token) return;
+    var extra = null;
+    var send = function () {
+      var stores = Object.keys(snap);
+      for (var i = 0; i < stores.length; i++) {
+        var st = stores[i], sn = snap[st], num = "";
+        for (var k = 0; k < ids.length; k++) {
+          var mo = data.myOrders && data.myOrders[ids[k]];
+          if (mo && mo.store === st) { num = mo.orderNumber; break; }
+        }
+        if (!num && sn.orderId && orderNumberById[sn.orderId]) num = orderNumberById[sn.orderId];
+        var lines = ["\uD83D\uDD14 YANGI BUYURTMA " + num, "\uD83C\uDFEA " + sn.label, ""];
+        for (var j = 0; j < sn.items.length; j++) {
+          var it = sn.items[j];
+          lines.push("\u2022 " + it.name + " \u00D7 " + it.qty + " = " + formatSom(it.price * it.qty));
+        }
+        lines.push("", "\uD83D\uDCB0 Jami: " + formatSom(sn.total) + " (" + common.paymentMethod + ")");
+        lines.push("\uD83D\uDCCD " + common.addressText);
+        lines.push("\uD83D\uDC64 " + common.customerName + " \u2022 " + common.customerPhone);
+        var text = lines.join("\n");
+        var targets = [].concat(TELEGRAM.courier || [], TELEGRAM.admin || [], (TELEGRAM.stores && TELEGRAM.stores[st]) || [],
+          (extra && extra.courier) || [], (extra && extra.admin) || [], (extra && extra.stores && extra.stores[st]) || []);
+        var uniq = [];
+        for (var u = 0; u < targets.length; u++) if (uniq.indexOf(String(targets[u])) === -1) uniq.push(String(targets[u]));
+        var photo = "";
+        for (var ph = 0; ph < sn.items.length && !photo; ph++) photo = sn.items[ph].img || "";
+        var openUrl = String(TELEGRAM.siteUrl || "").replace(/\/?$/, "/") + "?panel=1" + (sn.orderId ? "&order=" + encodeURIComponent(sn.orderId) : "");
+        tgSend(uniq, text, {
+          photo: photo,
+          markupFor: function (chatId) {
+            if (!TELEGRAM.siteUrl) return null;
+            /* Shaxsiy chatda — sayt Telegram ichida ochiladi; guruhda — oddiy havola */
+            var btn = Number(chatId) > 0 ? { text: "\uD83D\uDCE6 Zakazni ochish", web_app: { url: openUrl } } : { text: "\uD83D\uDCE6 Zakazni ochish", url: openUrl };
+            return { inline_keyboard: [[btn]] };
+          }
+        });
+      }
+    };
+    /* Har bir do'kon buyurtmasining id sini bog'laymiz (raqam darhol ma'lum) */
+    var sKeys = Object.keys(snap);
+    for (var a = 0; a < sKeys.length; a++) snap[sKeys[a]].orderId = ids[a];
+    var sent = false;
+    var go = function (cfg) { if (sent) return; sent = true; extra = cfg; send(); };
+    /* Saqlangan qabul qiluvchilarni olamiz; 2.5 soniyada javob bo'lmasa — koddagilarga baribir yuboramiz */
+    setTimeout(function () { go(null); }, 2500);
+    Promise.resolve(backend.getTelegram()).then(go, function () { go(null); });
   }
 
   function placeOrder() {
@@ -3085,6 +3636,17 @@
       byStore[pr.store].push({ productId: pr.id, qty: ui.cart[i].qty });
     }
     if (Object.keys(byStore).length === 0) { showToast("Savatdagi mahsulotlar topilmadi."); return; }
+    for (var bs in byStore) {
+      if (Object.prototype.hasOwnProperty.call(byStore, bs) && byStore[bs].length > MAX_ITEMS_PER_ORDER) {
+        showToast("Bitta do‘kondan bir buyurtmada " + MAX_ITEMS_PER_ORDER + " xilgacha mahsulot olish mumkin. Savatni kamaytiring.");
+        return;
+      }
+    }
+    var gapLeft = ORDER_GAP_MS - (Date.now() - (Number(ui.lastOrderAt) || 0));
+    if (CLOUD && gapLeft > 0) {
+      showToast("Keyingi buyurtma uchun " + Math.ceil(gapLeft / 1000) + " soniya kuting.");
+      return;
+    }
 
     var common = {
       addressText: buildAddressString(),
@@ -3092,7 +3654,21 @@
       customerPhone: phone,
       paymentMethod: ui.checkout.paymentMethod === "Click / Payme" ? "Click / Payme" : "Naqd pul"
     };
+    var tgSnap = {};
+    var storeKeys = Object.keys(byStore);
+    for (var sk = 0; sk < storeKeys.length; sk++) {
+      var stId = storeKeys[sk], entry = { label: storeName(stId), items: [], total: 0 };
+      for (var bi = 0; bi < byStore[stId].length; bi++) {
+        var bp = findProduct(byStore[stId][bi].productId);
+        if (!bp) continue;
+        entry.items.push({ name: bp.name, qty: byStore[stId][bi].qty, price: bp.price, img: bp.img || "" });
+        entry.total += bp.price * byStore[stId][bi].qty;
+      }
+      tgSnap[stId] = entry;
+    }
     run(backend.placeOrders(common, byStore), "Buyurtmangiz qabul qilindi!").then(function (ids) {
+      ui.lastOrderAt = Date.now();
+      notifyNewOrders(ids, tgSnap, common);
       ui.cart = [];
       for (var k = ids.length - 1; k >= 0; k--) ui.myOrderIds.unshift(ids[k]);
       if (ui.myOrderIds.length > 30) ui.myOrderIds.length = 30;
@@ -3155,6 +3731,7 @@
       ui.selectedStore = el.getAttribute("data-store");
       ui.category = "Barchasi";
       ui.searchQuery = "";
+      catalogLimit = 30;
     } else if (action === "back-to-stores") {
       ui.selectedStore = null;
       ui.activeTab = "home";
@@ -3168,6 +3745,57 @@
       ui.activeTab = "admin";
     } else if (action === "set-category") {
       ui.category = el.getAttribute("data-cat");
+      catalogLimit = 30;
+    } else if (action === "show-more") {
+      catalogLimit += 30;
+    } else if (action === "seller-more") {
+      sellerLimit += 40;
+    } else if (action === "tg-find") {
+      if (!TELEGRAM.token) { showToast("Telegram kaliti qo‘yilmagan."); return; }
+      busy = true; render();
+      fetch("https://api.telegram.org/bot" + TELEGRAM.token + "/getUpdates?limit=100").then(function (r) { return r.json(); }).then(function (j) {
+        busy = false;
+        if (!j || !j.ok) { showToast("Telegram javob bermadi: " + ((j && j.description) || "xato")); return; }
+        var seen = {}, out = [];
+        (j.result || []).forEach(function (up) {
+          var m = up.message || up.edited_message || up.my_chat_member || null;
+          var ch = m && m.chat;
+          if (!ch || ch.type !== "private" || seen[ch.id]) return;
+          seen[ch.id] = true;
+          out.push({ id: String(ch.id), name: [ch.first_name, ch.last_name].filter(Boolean).join(" ") || "Nomsiz", username: ch.username || "" });
+        });
+        tgFound = out;
+        render();
+      }, function () {
+        busy = false;
+        showToast("Telegram'ga ulanib bo‘lmadi. Internetni tekshiring yoki boshqa brauzerda (Safari/Chrome) oching.");
+      });
+      return;
+    } else if (action === "tg-add" || action === "tg-remove") {
+      var role = el.getAttribute("data-role") === "admin" ? "admin" : "courier";
+      var chat = String(el.getAttribute("data-chat") || "");
+      if (!/^-?\d{3,20}$/.test(chat)) return;
+      var cfgNow = tgSaved();
+      var next = { courier: cfgNow.courier.slice(), admin: cfgNow.admin.slice(), names: JSON.parse(JSON.stringify(cfgNow.names)) };
+      if (action === "tg-add") {
+        if (next[role].indexOf(chat) === -1) next[role].push(chat);
+        next.names[chat] = String(el.getAttribute("data-name") || "").slice(0, 60);
+      } else {
+        next[role] = next[role].filter(function (x) { return x !== chat; });
+      }
+      run(backend.saveTelegram(next), action === "tg-add" ? "Qo‘shildi! Unga sinov xabari yuborildi." : "O‘chirildi.").then(function () {
+        ui.tgCfg = next;
+        saveUi();
+        if (action === "tg-add") tgSend([chat], "\u2705 Siz YETKAZ " + (role === "courier" ? "kuryeri" : "admini") + " sifatida ulandingiz. Yangi zakazlar shu yerga keladi.");
+        backend.addAudit("Telegram " + (action === "tg-add" ? "qo‘shildi: " : "o‘chirildi: ") + (next.names[chat] || chat) + " (" + role + ")");
+        render();
+      }, function () {});
+      return;
+    } else if (action === "dismiss-alert") {
+      newOrderAlert = null;
+      stopAlert();
+    } else if (action === "admin-more") {
+      adminLimit += 50;
     } else if (action === "cart-inc") {
       setCartQty(pid, getCartQty(pid) + 1);
     } else if (action === "cart-dec") {
@@ -3203,9 +3831,33 @@
       return;
     } else if (action === "admin-sub") {
       ui.adminSub = el.getAttribute("data-sub") === "seller" ? "seller" : "admin";
+    } else if (action === "test-telegram") {
+      if (!TELEGRAM.token) { showToast("Telegram kaliti hali qo‘yilmagan."); return; }
+      var savedCfg = tgSaved();
+      var allChats = [].concat(TELEGRAM.courier || [], TELEGRAM.admin || [], savedCfg.courier, savedCfg.admin);
+      var stIds = Object.keys(TELEGRAM.stores || {});
+      for (var ti = 0; ti < stIds.length; ti++) allChats = allChats.concat(TELEGRAM.stores[stIds[ti]] || []);
+      var uq = [];
+      for (var tj = 0; tj < allChats.length; tj++) if (uq.indexOf(String(allChats[tj])) === -1) uq.push(String(allChats[tj]));
+      tgSend(uq, "\u2705 YETKAZ: sinov xabari. Yangi buyurtmalar shu yerga keladi.");
+      showToast("Sinov xabari " + uq.length + " ta Telegram'ga yuborildi. Telegram'ni tekshiring.");
+      /* Ishonchli rejim tekshiruvi: javobni o'qiy olsak, ko'p buyurtmada ham qayta urinish ishlaydi */
+      fetch("https://api.telegram.org/bot" + TELEGRAM.token + "/getMe").then(function (r) { return r.json(); }).then(function (j) {
+        showToast(j && j.ok ? "Telegram: ishonchli rejim ✓ (ko‘p buyurtmada ham xabar yo‘qolmaydi)" : "Telegram kaliti noto‘g‘ri — BotFather'dan tekshiring.");
+      }, function () {
+        showToast("Telegram: oddiy rejim. Xabarlar boradi, lekin juda ko‘p buyurtmada ba’zilari kechikishi mumkin — panel asosiy manba.");
+      });
+    } else if (action === "test-sound") {
+      stopAlert();
+      playChimeOnce();
+      showToast("Ovoz shunday chalinadi. Eshitilmasa, telefon ovozini baland qiling.");
     } else if (action === "lock-admin") {
-      if (staff) backend.addAudit("Boshqaruv Markazidan chiqildi: " + staff.label);
-      run(backend.logout()).catch(function () {});
+      if (busy) return;
+      var auditDone = staff ? Promise.resolve(backend.addAudit("Boshqaruv Markazidan chiqildi: " + staff.label)) : Promise.resolve();
+      var capped = Promise.race([auditDone, new Promise(function (res) { setTimeout(res, 1500); })]);
+      run(capped.then(function () { return backend.logout(); })).catch(function () {});
+      stopAlert();
+      newOrderAlert = null;
       return;
     } else if (action === "seller-save-product") {
       saveProduct();
