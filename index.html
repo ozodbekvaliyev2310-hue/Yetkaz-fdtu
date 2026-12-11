@@ -1198,6 +1198,9 @@
     }
     .tg-row small { color: var(--muted); font-weight: 600; }
     .order-focus { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    /* Pastki menyu va "Savat" tugmasi oxirgi mahsulotni yopib qo'ymasin */
+    .main-scroll { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+    .main-scroll.has-floating { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; transition: none !important; }
     }
@@ -3304,9 +3307,15 @@
       var hasOrders = ui.myOrderIds.length > 0 || myOrdersList().length > 0;
       var showFloating = ui.activeTab === "home" && ui.selectedStore && cartCount > 0;
 
-      var leftBtnHtml = ui.activeTab === "home" && ui.selectedStore
-        ? '<button type="button" class="hdr-btn" data-action="back-to-stores">&larr; Bo‘limlar</button>'
-        : '<button type="button" class="hdr-btn" data-action="reset-welcome">&larr; Chiqish</button>';
+      /* Chap tugma: savat/kuzatish/xodim bo'limidan — xaridni davom ettirish (do'konga qaytish), bosh sahifaga emas */
+      var leftBtnHtml;
+      if (ui.activeTab !== "home") {
+        leftBtnHtml = '<button type="button" class="hdr-btn" data-action="continue-shopping">&larr; Orqaga</button>';
+      } else if (ui.selectedStore) {
+        leftBtnHtml = '<button type="button" class="hdr-btn" data-action="back-to-stores">&larr; Do‘konlar</button>';
+      } else {
+        leftBtnHtml = '<button type="button" class="hdr-btn" data-action="reset-welcome">&larr; Chiqish</button>';
+      }
 
       var bodyHtml = "";
       if (data.error) {
@@ -3332,7 +3341,7 @@
           '</div>' +
           '<button type="button" class="hdr-admin-btn" data-action="open-admin" aria-label="Xodimlar kirishi">' + ICON.lock + 'Xodim</button>' +
         '</header>' +
-        '<main class="main-scroll" id="main-scroll">' + bodyHtml + '</main>' +
+        '<main class="main-scroll' + (showFloating ? ' has-floating' : '') + '" id="main-scroll">' + bodyHtml + '</main>' +
         (showFloating
           ? '<button type="button" class="floating-cart" data-action="go-cart">' +
               '<span>Savat (' + cartCount + ' ta) &bull; ' + formatSom(cartSubtotal) + '</span>' +
@@ -3745,6 +3754,13 @@
       ui.category = "Barchasi";
       ui.searchQuery = "";
       catalogLimit = 30;
+    } else if (action === "continue-shopping") {
+      /* Oxirgi ochilgan do'konga qaytamiz; bo'lmasa — savatdagi mahsulot do'koniga */
+      if (!ui.selectedStore && ui.cart.length) {
+        var lastStore = ui.cart[ui.cart.length - 1].store;
+        if (lastStore && findStore(lastStore)) ui.selectedStore = lastStore;
+      }
+      ui.activeTab = "home";
     } else if (action === "back-to-stores") {
       ui.selectedStore = null;
       ui.activeTab = "home";
