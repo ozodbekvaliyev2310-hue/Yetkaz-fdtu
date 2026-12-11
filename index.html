@@ -1432,13 +1432,13 @@
   var ZONES = {
     ttj: ["1-TTJ", "2-TTJ", "3-TTJ", "4-TTJ", "5-TTJ"],
     dxsh: ["7-DXSH", "8-DXSH", "9-DXSH"],
-    campus: ["Kutubxona", "FDTU Bosh bino (86-uy)"],
+    campus: ["Kutubxona"],
     renesans: ["2-bino Renesans", "3-bino Renesans", "4-bino Renesans"]
   };
 
   var STAGES = ["Yangi", "Qabul qilindi", "Tayyorlanmoqda", "Yo‘lda / Yetkazilmoqda", "Yetkazildi"];
 
-  var ROLE_LABELS = { seller: "Sotuvchi", courier: "Kuryer", admin: "SUPER_ADMIN" };
+  var ROLE_LABELS = { seller: "Sotuvchi", courier: COURIER.name, admin: "SUPER_ADMIN" };
 
   /* ===================== Qurilmadagi (shaxsiy) holat ===================== */
 
@@ -1456,7 +1456,6 @@
       checkout: {
         zoneGroup: "ttj",
         place: "1-TTJ",
-        room: "",
         customerName: "",
         customerPhone: "+998 ",
         paymentMethod: "Naqd pul"
@@ -1940,7 +1939,12 @@
       },
       saveTelegram: function (cfg) {
         if (!fs) return Promise.reject(new Error("Server hali yuklanmadi."));
-        return F.setDoc(F.doc(fs, "meta", "telegram"), cfg).then(function () { tgCache = cfg; tgCacheAt = Date.now(); });
+        return F.setDoc(F.doc(fs, "meta", "telegram"), cfg).then(function () { tgCache = cfg; tgCacheAt = Date.now(); }, function (e) {
+          if (e && String(e.code || "").indexOf("permission-denied") !== -1) {
+            throw new Error("Saqlanmadi: Firebase Rules hali yangilanmagan. firestore.rules faylini Rules bo‘limiga qo‘yib, Publish bosing.");
+          }
+          throw e;
+        });
       },
       start: function () {
         Promise.all([import(url("app")), import(url("firestore")), import(url("auth"))]).then(function (mods) {
@@ -2235,17 +2239,26 @@
       if (!ce.store) { var fp = findProduct(ce.productId); if (fp) ce.store = fp.store; }
       /* Faqat shu do'kon mahsulotlari yuklangan bo'lsa tekshiramiz */
       var loaded = ce.store ? !!data.loadedStores[ce.store] : !!data.loadedStores["*"];
-      if (loaded && !findProduct(ce.productId)) ui.cart.splice(i, 1);
+      if (!loaded) continue;
+      var cp = findProduct(ce.productId);
+      if (!cp) { ui.cart.splice(i, 1); continue; }
+      /* Ombor kamaygan bo'lsa savatni moslaymiz */
+      var left = Math.max(0, Number(cp.stock) || 0);
+      if (left === 0) {
+        ui.cart.splice(i, 1);
+        (function (nm) { setTimeout(function () { showToast(nm + " tugadi — savatdan olindi."); }, 0); })(cp.name);
+      } else if (ce.qty > left) {
+        ce.qty = left;
+      }
     }
   }
 
   function buildAddressString() {
     var c = ui.checkout;
-    var parts = [c.place];
-    if (c.room && c.room.trim()) parts.push(c.room.trim());
-    if (c.zoneGroup === "ttj" || c.zoneGroup === "dxsh") parts.push("Qorovul oldiga");
-    else if (c.zoneGroup === "campus") parts.push("Kirish eshigi oldiga");
-    return parts.join(", ");
+    /* Manzil qat'iy: TTJ/DXSH — qorovul oldiga, Kutubxona — eshik oldiga. Izoh yo'q. */
+    if (c.zoneGroup === "campus") return "Kutubxona eshigi oldiga";
+    if (c.zoneGroup === "ttj" || c.zoneGroup === "dxsh") return c.place + ", Qorovul oldiga";
+    return c.place;
   }
 
   function myOrdersList() {
@@ -2670,12 +2683,13 @@
 
     var places = ZONES[c.zoneGroup] || ZONES.ttj;
     var gridCls = places.length === 1 ? "zone-grid-1" : (places.length <= 2 ? "zone-grid-2" : "zone-grid");
-    var placesHtml = '<div class="' + gridCls + '">';
-    for (var p = 0; p < places.length; p++) {
+    /* Bo'limda bitta joy bo'lsa (Kutubxona) — alohida tugma shart emas, tanlov avtomatik */
+    var placesHtml = places.length === 1 ? '' : '<div class="' + gridCls + '">';
+    for (var p = 0; places.length > 1 && p < places.length; p++) {
       var pl = places[p];
       placesHtml += '<button type="button" class="zone-btn ' + (c.place === pl ? "active" : "") + '" data-action="set-place" data-place="' + escapeHtml(pl) + '">' + (c.place === pl ? '<span class="zone-check">&#10003;</span>' : '') + escapeHtml(pl) + '</button>';
     }
-    placesHtml += '</div>';
+    if (places.length > 1) placesHtml += '</div>';
 
     return (
       '<div>' +
@@ -2690,8 +2704,7 @@
           '<h3 class="section-title">2. Yetkazish manzili</h3>' +
           zgHtml +
           placesHtml +
-          '<input type="text" class="text-input" placeholder="Xona raqami yoki izoh (Ixtiyoriy)" maxlength="80" value="' + escapeHtml(c.room) + '" data-bind="checkout.room" style="margin-bottom:8px;" />' +
-          '<div class="addr-summary"><span class="addr-pin">&#128205;</span><span><small>Yetkazish manzili</small>' + escapeHtml(buildAddressString()) + '</span></div>' +
+          '<div class="addr-summary"><span class="addr-pin">&#128205;</span><span><small>Yetkazish manzili</small><span class="addr-text">' + escapeHtml(buildAddressString()) + '</span></span></div>' +
         '</div>' +
         '<div class="card">' +
           '<h3 class="section-title">3. Aloqa va To‘lov</h3>' +
@@ -2788,7 +2801,7 @@
           '<div class="courier-box">' +
             '<div>' +
               '<div style="font-weight:900; font-size:15px;">' + escapeHtml(COURIER.name) + '</div>' +
-              '<div style="font-size:12px; color:var(--green-800); font-weight:700;">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0 &bull; Kuryer</div>' +
+              '<div style="font-size:12px; color:var(--green-800); font-weight:700;">&#9733;&#9733;&#9733;&#9733;&#9733; 5.0</div>' +
               '<div style="font-size:12px; color:var(--muted); margin-top:2px;">' + escapeHtml(COURIER.phone) + '</div>' +
             '</div>' +
             '<a class="call-link" href="' + telHref(COURIER.phone) + '">Qo‘ng‘iroq</a>' +
@@ -2808,7 +2821,7 @@
     if (CLOUD) {
       return (
         top +
-          '<p class="muted-note" style="margin-bottom:10px;">Sotuvchi, kuryer yoki admin hisobingiz bilan kiring.</p>' +
+          '<p class="muted-note" style="margin-bottom:10px;">Xodim hisobingiz bilan kiring.</p>' +
           '<input type="email" class="text-input" placeholder="Email" autocomplete="username" value="' + escapeHtml(L.email) + '" data-bind="login.email" style="margin-bottom:8px;" />' +
           '<div class="pw-wrap">' +
             '<input type="' + (L.showPw ? "text" : "password") + '" class="text-input" placeholder="Parol" autocomplete="current-password" value="' + escapeHtml(L.pwInput) + '" data-bind="login.pwInput" style="padding-right:42px;" />' +
@@ -2932,7 +2945,7 @@
         } else if (so.stageIndex === 1) {
           sBtn = '<button type="button" class="primary-btn" data-action="seller-prepare" data-oid="' + escapeHtml(so.id) + '">Tayyorlanmoqda</button>';
         } else {
-          sBtn = '<div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--green-700);">Kuryerga topshiring &rarr; ' + escapeHtml(STAGES[soIdx]) + '</div>';
+          sBtn = '<div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--green-700);">' + escapeHtml(COURIER.name) + 'ga topshiring &rarr; ' + escapeHtml(STAGES[soIdx]) + '</div>';
         }
         ordersHtml +=
           '<div class="order-card">' +
@@ -3091,7 +3104,7 @@
       shownFixed.push(String(fixed[i]));
       rows += '<div class="tg-row"><span>&#128274; ' + escapeHtml(fixed[i]) + ' <small>(kodda, doimiy)</small></span></div>';
     }
-    var roles = [["courier", "Kuryer"], ["admin", "Admin"]];
+    var roles = [["courier", "Yetkazuvchi"], ["admin", "Admin"]];
     for (var r = 0; r < roles.length; r++) {
       var arr = cfg[roles[r][0]];
       for (var j = 0; j < arr.length; j++) {
@@ -3101,13 +3114,13 @@
     }
     var found = "";
     if (tgFound && tgFound.length === 0) {
-      found = '<p class="muted-note" style="margin-top:8px;">Hech kim topilmadi. Kuryer telefonida @yetkaz_fdtu_bot ni ochib <b>Start</b> (yoki biror so‘z yozib) yuborsin, keyin qayta bosing. Bot faqat oxirgi 24 soatdagi yozuvlarni ko‘radi.</p>';
+      found = '<p class="muted-note" style="margin-top:8px;">Hech kim topilmadi. Yetkazuvchi telefonida @yetkaz_fdtu_bot ni ochib <b>Start</b> (yoki biror so‘z yozib) yuborsin, keyin qayta bosing. Bot faqat oxirgi 24 soatdagi yozuvlarni ko‘radi.</p>';
     } else if (tgFound) {
       for (var k = 0; k < tgFound.length; k++) {
         var u = tgFound[k];
         found += '<div class="tg-row"><span><b>' + escapeHtml(u.name) + '</b> <small>' + (u.username ? '@' + escapeHtml(u.username) + ' &bull; ' : '') + escapeHtml(u.id) + '</small></span>' +
           '<span style="display:flex; gap:6px;">' +
-            '<button type="button" class="hdr-btn" data-action="tg-add" data-role="courier" data-chat="' + escapeHtml(u.id) + '" data-name="' + escapeHtml(u.name) + '">Kuryer</button>' +
+            '<button type="button" class="hdr-btn" data-action="tg-add" data-role="courier" data-chat="' + escapeHtml(u.id) + '" data-name="' + escapeHtml(u.name) + '">Yetkazuvchi</button>' +
             '<button type="button" class="hdr-btn" data-action="tg-add" data-role="admin" data-chat="' + escapeHtml(u.id) + '" data-name="' + escapeHtml(u.name) + '">Admin</button>' +
           '</span></div>';
       }
@@ -3115,7 +3128,7 @@
     return '<div class="card">' +
       '<h4 class="section-title">&#9993;&#65039; Telegram: zakaz kimga boradi</h4>' +
       rows +
-      '<p class="muted-note" style="margin:8px 0;">Kuryerni qo‘shish: u @yetkaz_fdtu_bot ga <b>Start</b> bossin &rarr; siz pastdagi tugmani bosing &rarr; uning ismi yonidagi <b>Kuryer</b> ni tanlang.</p>' +
+      '<p class="muted-note" style="margin:8px 0;">Yetkazuvchini qo‘shish: u @yetkaz_fdtu_bot ga <b>Start</b> bossin &rarr; siz pastdagi tugmani bosing &rarr; uning ismi yonidagi <b>Yetkazuvchi</b> ni tanlang.</p>' +
       '<button type="button" class="secondary-btn" data-action="tg-find"' + (busy ? " disabled" : "") + '>Botga yozganlarni topish</button>' +
       found +
     '</div>';
@@ -3209,7 +3222,7 @@
             '<div class="stat-card"><div class="stat-label">Buyurtmalar</div><div class="stat-val">' + activeOrders + ' ta</div></div>' +
             storeStats +
           '</div>' +
-          '<div class="alert-bar"><span>&#9993;&#65039; Telegram bildirishnoma: kuryer va sotuvchilarga xabar boradi.</span><button type="button" class="alert-test" data-action="test-telegram">Sinash</button></div>' +
+          '<div class="alert-bar"><span>&#9993;&#65039; Telegram bildirishnoma: yangi zakaz botga keladi.</span><button type="button" class="alert-test" data-action="test-telegram">Sinash</button></div>' +
         '</div>' +
         renderTelegramCard() +
         '<div class="card">' +
@@ -3786,7 +3799,7 @@
       run(backend.saveTelegram(next), action === "tg-add" ? "Qo‘shildi! Unga sinov xabari yuborildi." : "O‘chirildi.").then(function () {
         ui.tgCfg = next;
         saveUi();
-        if (action === "tg-add") tgSend([chat], "\u2705 Siz YETKAZ " + (role === "courier" ? "kuryeri" : "admini") + " sifatida ulandingiz. Yangi zakazlar shu yerga keladi.");
+        if (action === "tg-add") tgSend([chat], "\u2705 Siz YETKAZ " + (role === "courier" ? "yetkazuvchisi" : "admini") + " sifatida ulandingiz. Yangi zakazlar shu yerga keladi.");
         backend.addAudit("Telegram " + (action === "tg-add" ? "qo‘shildi: " : "o‘chirildi: ") + (next.names[chat] || chat) + " (" + role + ")");
         render();
       }, function () {});
