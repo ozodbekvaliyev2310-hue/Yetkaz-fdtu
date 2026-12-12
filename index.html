@@ -1287,7 +1287,8 @@
      Bo'sh qolsa, Telegram xabari yuborilmaydi. */
   var TELEGRAM = {
     token: "9167722590:AAEzUZtxvmpHcZOBxZJw-kSeToy3aygjXPg",
-    courier: ["8406768307"],
+    /* 8082362109 — Abdulaziz (@a_abuu7), 6300784188 — Isroilov (@isroilov7706) */
+    courier: ["8406768307", "8082362109", "6300784188"],
     /* 9045490174 — FDTU (@fdtu_ishlari) */
     admin: ["8406768307", "9045490174"],
     stores: { milliy: [], eco: [] },
@@ -1305,6 +1306,17 @@
   function staffLoginById(id) {
     for (var i = 0; i < STAFF_LOGINS.length; i++) if (STAFF_LOGINS[i].id === id) return STAFF_LOGINS[i];
     return null;
+  }
+
+  /* Ish vaqti: zakazlar faqat shu oraliqda qabul qilinadi (Toshkent vaqti, UTC+5) */
+  var WORK_HOURS = { from: 7, to: 23, utcOffset: 5 };
+  function isOpenNow() {
+    var h = new Date(Date.now() + WORK_HOURS.utcOffset * 3600000).getUTCHours();
+    return h >= WORK_HOURS.from && h < WORK_HOURS.to;
+  }
+  function hoursText() {
+    var f = function (x) { return ("0" + x).slice(-2) + ":00"; };
+    return f(WORK_HOURS.from) + " dan " + f(WORK_HOURS.to) + " gacha";
   }
 
   var STORES = [
@@ -1383,7 +1395,21 @@
   var adminLimit = 50;
   var REVENUE_DAYS_WINDOW = 30; // admin: necha kunlik buyurtmalar yuklanadi
   var REVENUE_DAYS_SHOWN = 14;  // jadvalda necha kun ko'rinadi
-  var orderNumberById = {};   // yangi buyurtma raqami (Telegram xabari uchun darhol kerak)
+  var orderNumberById = {};
+  /* Zakaz raqami: bazada "#YTK-1019" saqlanadi, ekranda va Telegram'da "Zakaz 19" ko'rinadi.
+     Raqam serverdagi hisoblagichdan (tranzaksiya) olinadi — ketma-ket, takrorlanmaydi. */
+  function orderNo(o) {
+    var str = typeof o === "string" ? o : ((o && o.orderNumber) || "");
+    var m = /(\d+)\s*$/.exec(String(str));
+    if (!m) return 0;
+    var n = parseInt(m[1], 10);
+    if (/YTK-/.test(str) && n > 1000) n -= 1000;
+    return n;
+  }
+  function orderLabel(o) {
+    var n = orderNo(o);
+    return n ? "Zakaz " + n : "Zakaz";
+  }   // yangi buyurtma raqami (Telegram xabari uchun darhol kerak)
   var justLoggedIn = false;
   var loginExpect = "";       // qaysi panel tanlab kirilgan (boshqa panelga tushib qolmaslik uchun)
   var newOrderAlert = null;   // xodim paneli: katta "YANGI ZAKAZ" oynasi
@@ -1785,7 +1811,7 @@
           };
           db.orders.unshift(order);
           orderNumberById[order.id] = order.orderNumber;
-          db.audit.unshift({ time: hhmm(Date.now()), text: "Yangi buyurtma: " + order.orderNumber + " (" + order.storeLabel + ") — " + formatSom(total) });
+          db.audit.unshift({ time: hhmm(Date.now()), text: "Yangi buyurtma: " + orderLabel(order) + " (" + order.storeLabel + ") — " + formatSom(total) });
           created.push(order.id);
         }
         if (db.audit.length > 60) db.audit.length = 60;
@@ -2351,10 +2377,10 @@
       if (!Object.prototype.hasOwnProperty.call(next, id) || !prev[id]) continue;
       var a = prev[id], b = next[id];
       var msg = "";
-      if (!a.cancelled && b.cancelled) msg = b.orderNumber + ": buyurtma bekor qilindi.";
+      if (!a.cancelled && b.cancelled) msg = "Zakazingiz bekor qilindi.";
       else if ((Number(b.stageIndex) || 0) > (Number(a.stageIndex) || 0)) {
         var si = Math.min(STAGES.length - 1, Number(b.stageIndex) || 0);
-        msg = b.orderNumber + ": " + STAGES[si] + (si === 3 ? " — tayyor turing!" : (si === 4 ? " — yoqimli ishtaha!" : ""));
+        msg = "Zakazingiz: " + STAGES[si] + (si === 3 ? " — tayyor turing!" : (si === 4 ? " — yoqimli ishtaha!" : ""));
       }
       if (msg) {
         (function (m) { setTimeout(function () { showToast(m); }, 0); })(msg);
@@ -2531,7 +2557,7 @@
     if (fresh > 0) {
       var nums = [];
       for (var f = 0; f < list.length; f++) {
-        if (!seenBefore[list[f].id] && relevantForStaff(list[f]) && !list[f].cancelled) nums.push(list[f].orderNumber);
+        if (!seenBefore[list[f].id] && relevantForStaff(list[f]) && !list[f].cancelled) nums.push(orderLabel(list[f]));
       }
       var prevCount = newOrderAlert ? newOrderAlert.count : 0;
       newOrderAlert = { count: prevCount + fresh, numbers: ((newOrderAlert && newOrderAlert.numbers) || []).concat(nums).slice(-6) };
@@ -2855,7 +2881,7 @@
     if (mine.length > 1) {
       switcherHtml = '<div class="pills-row">';
       for (var s = 0; s < mine.length; s++) {
-        switcherHtml += '<button type="button" class="pill-btn ' + (mine[s].id === activeOrder.id ? "active" : "") + '" data-action="select-track-order" data-oid="' + escapeHtml(mine[s].id) + '">' + escapeHtml(mine[s].orderNumber) + '</button>';
+        switcherHtml += '<button type="button" class="pill-btn ' + (mine[s].id === activeOrder.id ? "active" : "") + '" data-action="select-track-order" data-oid="' + escapeHtml(mine[s].id) + '">' + escapeHtml(mine[s].storeLabel) + ' &bull; ' + hhmm(tsMs(mine[s].createdAt)) + '</button>';
       }
       switcherHtml += '</div>';
     }
@@ -2896,7 +2922,7 @@
         switcherHtml +
         '<div class="card">' +
           '<div class="order-top">' +
-            '<strong style="font-size:17px;">' + escapeHtml(activeOrder.orderNumber) + ' &bull; ' + escapeHtml(activeOrder.storeLabel) + '</strong>' +
+            '<strong style="font-size:17px;">' + escapeHtml(activeOrder.storeLabel) + ' &bull; ' + hhmm(tsMs(activeOrder.createdAt)) + '</strong>' +
             '<span class="status-badge">' + (activeOrder.cancelled ? "Bekor qilindi" : escapeHtml(STAGES[stageIdx])) + '</span>' +
           '</div>' +
           '<div style="font-size:13px; margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(activeOrder.addressText) + '</div>' +
@@ -3065,7 +3091,7 @@
         ordersHtml +=
           '<div class="order-card">' +
             '<div class="order-top">' +
-              '<strong>' + escapeHtml(so.orderNumber) + ' &bull; ' + hhmm(tsMs(so.createdAt)) + ' ' + waitBadge(so) + '</strong>' +
+              '<strong>' + escapeHtml(orderLabel(so)) + ' &bull; ' + hhmm(tsMs(so.createdAt)) + ' ' + waitBadge(so) + '</strong>' +
               '<span class="status-badge">' + escapeHtml(STAGES[soIdx]) + '</span>' +
             '</div>' +
             '<div style="font-size:12.5px; margin-bottom:2px;"><strong>Manzil:</strong> ' + escapeHtml(so.addressText) + '</div>' +
@@ -3165,7 +3191,7 @@
         ordersHtml +=
           '<div class="order-card' + (ord.id === focusOrderId ? ' order-focus' : '') + '" id="ord-' + escapeHtml(ord.id) + '">' +
             '<div class="order-top">' +
-              '<strong style="font-size:16px; color:var(--green-900);">' + escapeHtml(ord.orderNumber) + ' &bull; ' + escapeHtml(ord.storeLabel) + '</strong>' +
+              '<strong style="font-size:16px; color:var(--green-900);">' + escapeHtml(orderLabel(ord)) + ' &bull; ' + escapeHtml(ord.storeLabel) + '</strong>' +
               '<span class="status-badge">' + (ord.cancelled ? "Bekor qilindi" : escapeHtml(STAGES[stIdx])) + '</span>' +
             '</div>' +
             '<div style="font-size:12px; color:var(--muted); margin-bottom:4px; display:flex; align-items:center; gap:8px;">Vaqt: ' + hhmm(tsMs(ord.createdAt)) + ' ' + waitBadge(ord) + '</div>' +
@@ -3353,7 +3379,7 @@
     for (var fo = 0; fo < data.orders.length; fo++) {
       var itemOrd = data.orders[fo];
       if (searchOrd) {
-        var hay = (itemOrd.orderNumber + " " + itemOrd.customerName + " " + itemOrd.customerPhone + " " + itemOrd.addressText).toLowerCase();
+        var hay = (orderLabel(itemOrd) + " " + orderNo(itemOrd) + " " + itemOrd.customerName + " " + itemOrd.customerPhone + " " + itemOrd.addressText).toLowerCase();
         if (hay.indexOf(searchOrd) === -1) continue;
       }
       filtered.push(itemOrd);
@@ -3369,7 +3395,7 @@
         ordersHtml +=
           '<div class="order-card">' +
             '<div class="order-top">' +
-              '<strong>' + escapeHtml(a.orderNumber) + ' &bull; ' + escapeHtml(a.storeLabel) + '</strong>' +
+              '<strong>' + escapeHtml(orderLabel(a)) + ' &bull; ' + escapeHtml(a.storeLabel) + '</strong>' +
               '<span class="status-badge">' + (a.cancelled ? "Bekor qilindi" : escapeHtml(STAGES[aIdx])) + '</span>' +
             '</div>' +
             '<div style="font-size:12.5px; margin-bottom:2px;"><strong>Mijoz:</strong> ' + escapeHtml(a.customerName) + ' &bull; <a href="' + telHref(a.customerPhone) + '" style="color:var(--green-700); font-weight:800;">' + escapeHtml(a.customerPhone) + '</a></div>' +
@@ -3460,7 +3486,36 @@
 
   /* ===================== Asosiy chizish ===================== */
 
+  /* iPhone'da "orqaga surish" (yoki brauzer Orqaga tugmasi) saytdan chiqib ketmasin —
+     oldingi ekranga qaytarsin: Savat -> Do'kon -> Do'konlar -> Bosh sahifa */
+  var lastNavKey = null, navRestoring = false;
+  function navState() { return { e: !!ui.entered, t: ui.activeTab || "home", s: ui.selectedStore || null }; }
+  function syncHistory() {
+    try {
+      if (!window.history || !history.pushState) return;
+      var st = navState();
+      var key = JSON.stringify(st);
+      if (lastNavKey === null) { history.replaceState({ ytk: st }, ""); lastNavKey = key; return; }
+      if (key === lastNavKey) return;
+      lastNavKey = key;
+      if (navRestoring) { navRestoring = false; return; }
+      history.pushState({ ytk: st }, "");
+    } catch (e) {}
+  }
+  window.addEventListener("popstate", function (ev) {
+    var st = ev.state && ev.state.ytk;
+    if (!st) return;
+    navRestoring = true;
+    ui.entered = !!st.e;
+    ui.activeTab = st.t || "home";
+    ui.selectedStore = st.s && findStore(st.s) ? st.s : null;
+    saveUi();
+    render();
+    try { var m = document.getElementById("main-scroll"); if (m) m.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
+  });
+
   function render() {
+    syncHistory();
     try {
       var appEl = document.getElementById("app");
       if (!appEl) return;
@@ -3501,6 +3556,9 @@
         bodyHtml += '<div class="info-banner" style="margin:0 0 12px;">' + escapeHtml(data.error) + '</div>';
       }
       if (staff) bodyHtml += renderOrderAlert();
+      if (!staff && !isOpenNow() && (ui.activeTab === "home" || ui.activeTab === "cart")) {
+        bodyHtml += '<div class="info-banner closed-banner" style="margin:0 0 12px;">&#127769; Hozir yopiqmiz. Zakazlar har kuni <b>' + hoursText() + '</b> qabul qilinadi. Savatga qo‘shib qo‘yishingiz mumkin.</div>';
+      }
       if (ui.activeTab === "home") {
         bodyHtml += ui.selectedStore ? renderStoreCatalog() : renderStoreChooser();
       } else if (ui.activeTab === "cart") {
@@ -3787,7 +3845,7 @@
           if (mo && mo.store === st) { num = mo.orderNumber; break; }
         }
         if (!num && sn.orderId && orderNumberById[sn.orderId]) num = orderNumberById[sn.orderId];
-        var lines = ["\uD83D\uDD14 YANGI BUYURTMA " + num, "\uD83C\uDFEA " + sn.label, ""];
+        var lines = ["\uD83D\uDD14 YANGI " + (num ? orderLabel(num).toUpperCase() : "ZAKAZ"), "\uD83C\uDFEA " + sn.label, ""];
         for (var j = 0; j < sn.items.length; j++) {
           var it = sn.items[j];
           lines.push("\u2022 " + it.name + " \u00D7 " + it.qty + " = " + formatSom(it.price * it.qty));
@@ -3825,6 +3883,10 @@
   }
 
   function placeOrder() {
+    if (!isOpenNow()) {
+      showToast("Hozir yopiqmiz. Zakazlar har kuni " + hoursText() + " qabul qilinadi.");
+      return;
+    }
     if (busy || ui.cart.length === 0) return;
     var name = (ui.checkout.customerName || "").trim();
     if (!name) { showToast("Iltimos, ismingizni kiriting."); return; }
@@ -4118,7 +4180,7 @@
       var sTarget = action === "seller-accept" ? 1 : 2;
       var sOrd = orderById(oid);
       run(backend.setStage(oid, sTarget), "Status: " + STAGES[sTarget]).then(function () {
-        if (sOrd) backend.addAudit(sOrd.orderNumber + ": " + STAGES[sTarget]);
+        if (sOrd) backend.addAudit(orderLabel(sOrd) + ": " + STAGES[sTarget]);
       }, function () {});
       return;
     } else if (action === "courier-accept" || action === "courier-prepare" || action === "courier-onway" || action === "courier-deliver") {
@@ -4126,14 +4188,14 @@
       var co = orderById(oid);
       var msg = action === "courier-accept" ? "Buyurtma qabul qilindi!" : (action === "courier-prepare" ? "Status: Tayyorlanmoqda" : (action === "courier-onway" ? "Status: Yo‘lda / Yetkazilmoqda" : "Buyurtma muvaffaqiyatli topshirildi!"));
       run(backend.setStage(oid, target), msg).then(function () {
-        if (co) backend.addAudit(co.orderNumber + ": " + STAGES[target]);
+        if (co) backend.addAudit(orderLabel(co) + ": " + STAGES[target]);
       }, function () {});
       return;
     } else if (action === "admin-cancel-order") {
       var xo = orderById(oid);
-      if (xo && window.confirm(xo.orderNumber + " bekor qilinsinmi? Mahsulotlar omborga qaytadi.")) {
+      if (xo && window.confirm(orderLabel(xo) + " bekor qilinsinmi? Mahsulotlar omborga qaytadi.")) {
         run(backend.cancelOrder(oid), "Buyurtma bekor qilindi va ombor tiklandi.").then(function () {
-          backend.addAudit("Buyurtma bekor qilindi: " + xo.orderNumber);
+          backend.addAudit("Buyurtma bekor qilindi: " + orderLabel(xo));
         }, function () {});
       }
       return;
