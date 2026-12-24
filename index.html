@@ -1055,9 +1055,9 @@
     .danger-btn { border-radius: 11px; }
 
     /* Toifa tugmalari */
-    .pills-row { scroll-snap-type: x proximity; padding-right: 14px; }
+    .pills-row { scroll-snap-type: x proximity; scroll-padding-left: 12px; margin: -4px -12px 0; padding: 4px 12px 16px; }
     .pill-btn { scroll-snap-align: start; border-color: #dbe3ea; padding: 8px 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
-    .pill-btn.active { background: var(--grad-brand); border-color: transparent; color: #fff; box-shadow: var(--shadow-brand); }
+    .pill-btn.active { background: var(--grad-brand); border-color: transparent; color: #fff; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.28); }
 
     /* Mahsulot kartalari */
     .prod-grid { gap: 12px; }
@@ -1192,6 +1192,9 @@
     .cmt-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
     .cmt-box textarea { display: block; width: 100%; margin: 8px 0 6px; resize: vertical; min-height: 84px; line-height: 1.4; }
     .late-box { margin: 8px 0 12px; padding: 14px; border-radius: 16px; background: #fef3c7; color: #78350f; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+    .wait-tip { margin: 8px 0 12px; padding: 12px 14px; border-radius: 16px; background: #fef3c7; color: #78350f; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.4; }
+    .wait-tip b { font-size: 15px; font-weight: 900; }
+    .wait-tip a { color: inherit; font-weight: 800; white-space: nowrap; }
     .late-box b { font-size: 16.5px; font-weight: 900; }
     .late-box a { margin-top: 4px; min-height: 54px; border-radius: 15px; background: var(--green-700); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; text-decoration: none; }
     .qr-card { width: 100%; margin-top: 14px; padding: 12px; display: flex; align-items: center; gap: 14px; text-align: left; border: 1px solid #e3eae7; border-radius: 20px; background: #fff; color: var(--ink); }
@@ -3456,15 +3459,15 @@
           '<div style="font-size:13px; margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(activeOrder.addressText) + '</div>' +
           renderOrderVisualItems(activeOrder.items) +
           '<div style="font-size:13px; margin-bottom:8px;"><strong>Jami:</strong> ' + formatSom(activeOrder.grandTotal) + ' (' + escapeHtml(activeOrder.paymentMethod) + ')</div>' +
-          stagesHtml +
-          '<div class="courier-box">' +
+          (activeOrder.cancelled ? '<p class="muted-note">Bu zakaz bekor qilingan.</p>' : stagesHtml) +
+          (isLate(activeOrder) ? '' : '<div class="courier-box">' +
             '<div>' +
               '<div style="font-weight:900; font-size:15px;">' + escapeHtml(COURIER.name) + '</div>' +
               '<div style="font-size:12px; color:var(--muted); margin-top:2px;">' + escapeHtml(COURIER.phone) + '</div>' +
             '</div>' +
             '<a class="call-link" href="' + telHref(COURIER.phone) + '">Qo‘ng‘iroq</a>' +
-          '</div>' +
-          '<div class="info-banner">Buyurtma tasdiqlangach mijoz tomonidan qaytarib olinmaydi.</div>' +
+          '</div>') +
+          (activeOrder.cancelled || stageIdx >= STAGES.length - 1 ? '' : '<div class="info-banner">Buyurtma tasdiqlangach mijoz tomonidan qaytarib olinmaydi.</div>') +
           ratingHtml +
           (CLOUD && rulesNew ? renderCommentBox(activeOrder) : '') +
         '</div>' +
@@ -4014,9 +4017,14 @@
   var LATE_MS = 5 * 60000;
   function isLate(o) { var c = o && tsMs(o.createdAt); return !!c && !o.cancelled && (Number(o.stageIndex) || 0) === 0 && nowMs() - c >= LATE_MS; }
   function renderLate(o) {
-    if (!isLate(o)) return '';
-    return '<div class="late-box" role="alert"><b>Zakazingiz hali qabul qilinmadi</b>' +
-      '<span>' + escapeHtml(COURIER.name) + ' (yetkazuvchi): ' + escapeHtml(COURIER.phone) + '</span><a href="' + telHref(COURIER.phone) + '">&#128222; Telefon qilish</a></div>';
+    if (!isLate(o)) {
+      var c = tsMs(o.createdAt) || nowMs();
+      if (o.cancelled || (Number(o.stageIndex) || 0) !== 0) return '';
+      return '<div class="wait-tip"><b>5 daqiqada qabul qilmasak, ' + escapeHtml(COURIER.name) + 'ga telefon qiling</b>' +
+        '<span>Soat ' + hhmm(c + LATE_MS) + ' gacha kuting. Raqami: <a href="' + telHref(COURIER.phone) + '">' + escapeHtml(COURIER.phone) + '</a></span></div>';
+    }
+    return '<div class="late-box" role="alert"><b>5 daqiqa o‘tdi, zakazingiz hali qabul qilinmadi</b>' +
+      '<span>' + escapeHtml(COURIER.name) + 'ga telefon qiling: <span style="white-space:nowrap; font-weight:800;">' + escapeHtml(COURIER.phone) + '</span></span><a href="' + telHref(COURIER.phone) + '">&#128222; Telefon qilish</a></div>';
   }
   function renderCommentBox(o) {
     if (ui.commented.indexOf(o.id) !== -1) return '<div class="cmt-box"><b>Izohingiz yuborildi. Rahmat!</b></div>';
