@@ -1167,7 +1167,10 @@
     .feed { display: flex; flex-direction: column; gap: 24px; padding-top: 4px; }
     .feed-photo { position: relative; border-radius: 26px; overflow: hidden; background: #f3f5f4; }
     .feed-photo .prod-img { display: block; }
-    .feed-photo .prod-img[src^="data:image/svg"] { object-fit: cover !important; } /* rasmsiz taomdagi belgi */
+    .feed-photo .prod-img { object-fit: cover !important; } /* taom rasmi chetigacha to'la chiqadi */
+    .prod-card .prod-img { background: #fff !important; } /* qadoqli mahsulot to'liq ko'rinadi, yonida kulrang joy qolmaydi */
+    .ph-wide .ph-slot { aspect-ratio: 4 / 3; }
+    .ph-wide .img-preview { object-fit: cover; }
     .feed-ctl { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; border-radius: 28px; background: #fff; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24); }
     .feed-ctl button { width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--green-700); color: #fff; font-size: 30px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; transition: transform 0.12s; }
     .feed-ctl button:active { transform: scale(0.93); }
@@ -3543,7 +3546,7 @@
 
   function sellerField(label, input) { return '<label class="f-field"><span>' + label + '</span>' + input + '</label>'; }
   function renderPhotoSlots(sf) {
-    var list = photosOf(sf.img), h = '<div style="font-size:12px; font-weight:800; color:var(--ink); margin-bottom:8px;">Mahsulot rasmlari: ' + list.length + ' / ' + MAX_PHOTOS + ' (1, 2 yoki 3 ta)</div><div class="ph-slots">';
+    var list = photosOf(sf.img), h = '<div style="font-size:12px; font-weight:800; color:var(--ink); margin-bottom:8px;">Mahsulot rasmlari: ' + list.length + ' / ' + MAX_PHOTOS + ' (1, 2 yoki 3 ta)</div><div class="ph-slots' + (isFeed(sf.store) ? ' ph-wide' : '') + '">';
     for (var i = 0; i < list.length; i++) {
       h += '<div class="ph-slot"><img class="img-preview" src="' + escapeHtml(imgUrl(list[i])) + '" alt="' + (i + 1) + '-rasm" />' +
         '<button type="button" class="ph-del" data-action="seller-clear-img" data-i="' + i + '" aria-label="' + (i + 1) + '-rasmni o‘chirish">&#10005;</button>' +
@@ -4705,7 +4708,7 @@
   function processProductImage(file) {
     /* Rasm butun kenglikda chiqadigan do'konda (Milliy food) tiniqroq saqlanadi */
     var big = (findStore(ui.sellerForm.store) || {}).view === "feed";
-    var maxSide = big ? 720 : IMG_MAX_SIDE, maxChars = big ? 60000 : IMG_MAX_CHARS;
+    var maxSide = big ? 800 : IMG_MAX_SIDE, maxChars = big ? 60000 : IMG_MAX_CHARS;
     return new Promise(function (resolve, reject) {
       if (!file || (file.type && file.type.indexOf("image/") !== 0)) { reject("Faqat rasm faylini tanlang (JPG yoki PNG)."); return; }
       var reader = new FileReader();
@@ -4717,11 +4720,23 @@
           try {
             var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
             if (!w0 || !h0) { reject("Rasm bo‘sh ko‘rinadi. Boshqa rasm tanlang."); return; }
+            /* Milliy food: tik yoki juda keng rasm o'rtasidan 4:3 qilib olinadi — mijozda to'la va tiniq chiqadi */
+            var full = img;
+            if (big && Math.abs(w0 / h0 - 4 / 3) > 0.02) {
+              var cw = Math.min(w0, h0 * 4 / 3), ch = cw * 3 / 4, k = Math.min(1, 1600 / cw);
+              full = document.createElement("canvas");
+              full.width = Math.round(cw * k); full.height = Math.round(ch * k);
+              var fx = full.getContext("2d");
+              fx.imageSmoothingEnabled = true; fx.imageSmoothingQuality = "high";
+              fx.fillStyle = "#ffffff"; fx.fillRect(0, 0, full.width, full.height);
+              fx.drawImage(img, (w0 - cw) / 2, (h0 - ch) / 2, cw, ch, 0, 0, full.width, full.height);
+              w0 = full.width; h0 = full.height;
+            }
             var encode = function (maxSide) {
               var ratio = Math.min(1, maxSide / Math.max(w0, h0));
               var tw = Math.max(1, Math.round(w0 * ratio)), th = Math.max(1, Math.round(h0 * ratio));
               /* Bosqichma-bosqich kichraytirish — rasm xira bo'lmaydi */
-              var src = img, sw = w0, sh = h0;
+              var src = full, sw = w0, sh = h0;
               while (sw / 2 >= tw && sh / 2 >= th) {
                 var mid = document.createElement("canvas");
                 mid.width = Math.round(sw / 2); mid.height = Math.round(sh / 2);
