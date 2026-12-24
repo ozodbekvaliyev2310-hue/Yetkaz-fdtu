@@ -1216,7 +1216,7 @@
     .shop-set + .shop-set { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
     .shop-set h5 { margin: 0 0 8px; font-size: 15px; font-weight: 900; }
     .shop-set .secondary-btn { margin-top: 0; }
-    .day-pick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 12px; }
+    .day-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
     .day-pick button { min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 15px; font-weight: 800; color: var(--ink); }
     .day-pick button.active { background: var(--green-800); border-color: var(--green-800); color: #fff; }
     .top-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -1493,8 +1493,8 @@
   var LAST_BATCH_MS = 3 * 60 * 1000; /* bitta buyurtma vaqtida yaratilgan zakazlar */        // mijoz kuzatishida necha soatlik zakazlar ko'rinadi
   var ALERT_FRESH_MIN = 15;    // signal faqat shu daqiqa ichida berilgan zakazlar uchun
   var STAFF_WINDOW_DAYS = 2;    // kuryer va admin panelida necha kunlik zakazlar
-  var PRO_WINDOW_DAYS = 9;
-  var PRO_DAYS = 7;             // PRO: tushum jadvali
+  var PRO_WINDOW_DAYS = 5;
+  var PRO_DAYS = 3;             // tushum va top mahsulotlar necha kunlik
   var orderNumberById = {};
   /* Zakaz raqami: bazada "#YTK-1019" saqlanadi, ekranda va Telegram'da "Zakaz 19" ko'rinadi.
      Raqam serverdagi hisoblagichdan (tranzaksiya) olinadi — ketma-ket, takrorlanmaydi. */
@@ -2160,7 +2160,7 @@
       resetStaffAlerts();
       /* Sotuvchi zakazlar bilan ishlamaydi — buyurtmalarni yuklamaymiz (o'qishlar tejaladi) */
       if (staff && staff.role === "seller") { setStaffOrders([]); return; }
-      /* Kuryer va admin: oxirgi 2 kun. PRO: 7 kunlik tushum uchun 9 kun (kech yetkazilganlari ham kirsin) */
+      /* Kuryer va admin: oxirgi 2 kun. PRO: 3 kunlik tushum uchun 5 kun (kech yetkazilganlari ham kirsin) */
       var windowDays = staff && (staff.role === "pro" || (staff.role === "admin" && !proReady())) ? PRO_WINDOW_DAYS : STAFF_WINDOW_DAYS;
       var oq = F.query(F.collection(fs, "orders"), F.where("createdAt", ">=", F.Timestamp.fromMillis(Date.now() - windowDays * 86400000)), F.orderBy("createdAt", "desc"), F.limit(5000));
       var onOrders = function (snap) {
@@ -3920,21 +3920,16 @@
       for (var c = 0; c < STORES.length; c++) h += '<td>' + cell(x && x.st[STORES[c].id]) + '</td>';
       return h + '<td><b>' + cell(x) + '</b></td></tr>';
     };
-    var head = '<tr><th>Sana</th>', rows = '', cards = '';
-    for (var s = 0; s < STORES.length; s++) {
-      var q = sum.st[STORES[s].id] || { rev: 0, n: 0 };
-      head += '<th>' + escapeHtml(STORES[s].name) + '</th>';
-      cards += '<div class="stat-card"><div class="stat-label">' + escapeHtml(STORES[s].name) + ' (' + q.n + ' ta)</div><div class="stat-val">' + formatSom(q.rev) + '</div></div>';
-    }
+    var head = '<tr><th>Sana</th>', rows = '';
+    for (var s = 0; s < STORES.length; s++) head += '<th>' + escapeHtml(STORES[s].name) + '</th>';
     for (var d = 0; d < PRO_DAYS; d++) rows += line(uzDayLabel(today - d, today), days[today - d], d === 0 ? ' class="rev-today"' : '');
     var t = days[today] || { rev: 0, n: 0 };
     return '<div class="card"><h4 class="section-title">Bugungi tushum</h4><div class="rev-today-total">' + formatSom(t.rev) + ' <small>(' + t.n + ' ta zakaz)</small></div>' +
-      '<h4 class="section-title" style="margin-top:14px;">' + PRO_DAYS + ' kunlik jami</h4><div class="rev-today-total" id="pro-sum">' + formatSom(sum.rev) + ' <small>(' + sum.n + ' ta zakaz)</small></div><div class="stat-grid">' + cards + '</div></div>' +
-      '<div class="card"><h4 class="section-title">Kunlar bo‘yicha (so‘m)</h4><div class="rev-wrap"><table class="rev-table"><thead>' + head + '<th>Jami</th></tr></thead><tbody>' + rows + line(PRO_DAYS + ' kun', sum, ' class="rev-sum"') + '</tbody></table></div>' +
-      '<p class="muted-note" style="margin-top:8px;">Faqat yetkazilgan zakazlar, yetkazilgan kuni bo‘yicha.</p></div>';
+      '<div class="rev-wrap" style="margin-top:10px;"><table class="rev-table"><thead>' + head + '<th>Jami</th></tr></thead><tbody>' + rows + line(PRO_DAYS + ' kun', sum, ' class="rev-sum" id="pro-sum"') + '</tbody></table></div>' +
+      '<p class="muted-note" style="margin-top:8px;">So‘mda. Faqat «Yetkazildi» bosilgan zakazlar.</p></div>';
   }
   function renderProTop() {
-    var n = Math.max(1, Math.min(7, Number(ui.topDays) || 1)), today = uzDay(nowMs()), map = {}, list = [], pick = '', rows = '';
+    var n = Math.max(1, Math.min(PRO_DAYS, Number(ui.topDays) || 1)), today = uzDay(nowMs()), map = {}, list = [], pick = '', rows = '';
     for (var i = 0; i < data.orders.length; i++) {
       var o = data.orders[i], k = deliveredDay(o);
       if (k === null || k > today || k <= today - n) continue;
@@ -3946,8 +3941,8 @@
       });
     }
     list.sort(function (a, b) { return b.qty - a.qty || b.sum - a.sum; });
-    for (var d = 1; d <= 7; d++) pick += '<button type="button" class="' + (d === n ? "active" : "") + '" data-action="top-days" data-n="' + d + '">' + d + '</button>';
-    for (var r = 0; r < Math.min(50, list.length); r++) rows += '<div class="top-row"><span>' + (r + 1) + '. <b>' + escapeHtml(list[r].name) + '</b><small>' + escapeHtml(storeName(list[r].store)) + '</small></span><strong>' + list[r].qty + ' ta<small>' + formatSom(list[r].sum) + '</small></strong></div>';
+    for (var d = 1; d <= PRO_DAYS; d++) pick += '<button type="button" class="' + (d === n ? "active" : "") + '" data-action="top-days" data-n="' + d + '">' + (d === 1 ? 'Bugun' : d + ' kun') + '</button>';
+    for (var r = 0; r < Math.min(10, list.length); r++) rows += '<div class="top-row"><span>' + (r + 1) + '. <b>' + escapeHtml(list[r].name) + '</b><small>' + escapeHtml(storeName(list[r].store)) + '</small></span><strong>' + list[r].qty + ' ta<small>' + formatSom(list[r].sum) + '</small></strong></div>';
     return '<div class="card"><h4 class="section-title">Top mahsulotlar: ' + (n === 1 ? 'bugun' : 'oxirgi ' + n + ' kun') + '</h4><div class="day-pick" role="group" aria-label="Necha kun">' + pick + '</div>' + (rows || '<p class="muted-note">Bu kunlarda yetkazilgan zakaz yo‘q.</p>') + '</div>';
   }
   function renderPasswords(list) {
@@ -4016,10 +4011,11 @@
   }
 
   function renderAdminPanel() {
+    var recent = data.orders.filter(function (o) { var ms = tsMs(o.createdAt); return !ms || ms >= nowMs() - STAFF_WINDOW_DAYS * 86400000; });
     var perStore = {}, activeOrders = 0;
-    for (var j = 0; j < data.orders.length; j++) {
-      if (data.orders[j].cancelled) continue;
-      perStore[data.orders[j].store] = (perStore[data.orders[j].store] || 0) + 1;
+    for (var j = 0; j < recent.length; j++) {
+      if (recent[j].cancelled) continue;
+      perStore[recent[j].store] = (perStore[recent[j].store] || 0) + 1;
       activeOrders++;
     }
     var storeStats = "";
@@ -4027,8 +4023,8 @@
 
     var searchOrd = (ui.orderSearch || "").toLowerCase().trim();
     var filtered = [];
-    for (var fo = 0; fo < data.orders.length; fo++) {
-      var itemOrd = data.orders[fo];
+    for (var fo = 0; fo < recent.length; fo++) {
+      var itemOrd = recent[fo];
       if (searchOrd) {
         var hay = (orderLabel(itemOrd) + " " + orderNo(itemOrd) + " " + itemOrd.customerName + " " + itemOrd.customerPhone + " " + itemOrd.addressText).toLowerCase();
         if (hay.indexOf(searchOrd) === -1) continue;
@@ -4083,7 +4079,7 @@
           '<div class="alert-bar"><span>&#9993;&#65039; Telegram bildirishnoma: yangi zakaz botga keladi.</span><button type="button" class="alert-test" data-action="test-telegram">Sinash</button></div>' +
         '</div>' +
         (proReady() ? '' : renderProRevenue() + renderProTop()) +
-        (rulesNew ? renderStoreSettings() + renderMembers() + renderBlocked() : '<div class="card"><p class="muted-note">Do‘kon vaqti, a’zolar, parollar va qora ro‘yxat Firebase Rules yangilangach shu yerda ochiladi.</p></div>') +
+        (rulesNew ? renderStoreSettings() + renderMembers() + renderBlocked() : '') +
         renderTelegramCard() +
         '<div class="card">' +
           '<h4 class="section-title">Buyurtmalar nazorati (' + filtered.length + ')</h4>' +
