@@ -1192,6 +1192,17 @@
     .cmt-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
     .cmt-box textarea { display: block; width: 100%; margin: 8px 0 6px; resize: vertical; min-height: 84px; line-height: 1.4; }
     .late-box { margin: 8px 0 12px; padding: 14px; border-radius: 16px; background: #fef3c7; color: #78350f; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+    .stat-first .stat-card:first-child { grid-column: 1 / -1; }
+    .section-title > span:first-child { flex: 1; min-width: 0; }
+    .card > .section-title:has(> button) { flex-wrap: nowrap; }
+    /* juda tor telefonlar (iPhone SE 1, eski Android) */
+    @media (max-width: 359px) {
+      .hdr-bolt { display: none; }
+      .hdr .hdr-title, .hdr-center .hdr-title { font-size: 12px; letter-spacing: -0.03em; gap: 2px; }
+      .ph-slots .ph-add { font-size: 10px; line-height: 1.1; gap: 0; }
+      .ph-slots .ph-add b { font-size: 17px; }
+      .team-chips .team-chip { font-size: 13px; padding: 0 2px; }
+    }
     .wait-tip { margin: 8px 0 12px; padding: 12px 14px; border-radius: 16px; background: #fef3c7; color: #78350f; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.4; }
     .wait-tip b { font-size: 15px; font-weight: 900; }
     .wait-tip a { color: inherit; font-weight: 800; white-space: nowrap; }
@@ -1335,7 +1346,7 @@
       <div class="w-photo" data-action="enter-campus"><h1 class="w-logo"><span aria-hidden="true">&#9889;</span>YETKAZ</h1></div>
       <div class="w-info">
         <h2 class="w-title">Farg‘ona davlat texnika universiteti</h2>
-        <p class="w-addr">Farg‘ona shahri, Farg‘ona ko‘chasi, 86-uy</p>
+        <p class="w-addr">Farg‘ona shahri, Farg‘ona ko‘chasi, 86‑uy</p>
         <div class="w-facts"><span>5&ndash;10 daqiqa</span><span>Yetkazish 0 so‘m</span></div>
         <button type="button" class="w-enter" id="initial-enter-btn" data-action="enter-campus">Do‘konlarga kirish</button>
       </div>
@@ -1463,7 +1474,7 @@
 
   function formatSom(num) {
     var n = Math.round(Number(num) || 0);
-    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "\u00a0so‘m";
   }
 
   function formatUzPhone(rawValue) {
@@ -3118,7 +3129,7 @@
       '  <div class="w-photo" data-action="enter-campus"><h1 class="w-logo"><span aria-hidden="true">&#9889;</span>YETKAZ</h1></div>' +
       '  <div class="w-info">' +
       '    <h2 class="w-title">Farg‘ona davlat texnika universiteti</h2>' +
-      '    <p class="w-addr">Farg‘ona shahri, Farg‘ona ko‘chasi, 86-uy</p>' +
+      '    <p class="w-addr">Farg‘ona shahri, Farg‘ona ko‘chasi, 86‑uy</p>' +
       '    <div class="w-facts"><span>5&ndash;10 daqiqa</span><span>Yetkazish 0 so‘m</span></div>' +
       '    <button type="button" class="w-enter" id="initial-enter-btn" data-action="enter-campus">Do‘konlarga kirish</button>' +
       '  </div>' +
@@ -3380,7 +3391,7 @@
         '</div>' +
         '<div class="card">' +
           '<h3 class="section-title">4. Tasdiqlash</h3>' +
-          '<p class="muted-note">Buyurtma berilgach mijoz tomonidan bekor qilib bo‘lmaydi. Buyurtma berilishi bilan <strong>&bull; Kuzatish</strong> oynasi avtomatik ochiladi.</p>' +
+          '<p class="muted-note">Buyurtma berilgach mijoz tomonidan bekor qilib bo‘lmaydi. Buyurtma berilishi bilan <strong>Kuzatish</strong> oynasi avtomatik ochiladi.</p>' +
           '<button type="button" class="primary-btn" data-action="place-order"' + (busy ? ' disabled style="opacity:0.6;"' : '') + '>' + (busy ? "Yuborilmoqda&hellip;" : "Buyurtmani tasdiqlash &bull; " + formatSom(subtotal)) + '</button>' +
         '</div>' +
       '</div>'
@@ -3666,7 +3677,7 @@
       '<div>' +
         '<div class="card">' +
           '<div class="section-title">' +
-            '<span>&#127978; Sotuvchi Paneli' + (staff && staff.store !== "all" ? ' &bull; ' + escapeHtml(storeName(staff.store)) : '') + '</span>' +
+            '<span>&#127978; Sotuvchi' + (staff && staff.store !== "all" ? ' &bull; ' + escapeHtml(storeName(staff.store)) : '') + '</span>' +
             '<button type="button" class="hdr-btn" data-action="lock-admin">Chiqish</button>' +
           '</div>' +
           '<div class="stat-grid">' +
@@ -3680,7 +3691,7 @@
           (sellerStores > 1 ? sellerField("Do‘kon", '<select class="select-input" data-bind="sellerForm.store">' + storeOpts + '</select>') : '') +
           sellerField(feedForm ? "Taom nomi *" : "Mahsulot nomi *", '<input type="text" class="text-input" placeholder="' + (feedForm ? "Masalan: Lavash" : "Masalan: Kola 0,5 l") + '" maxlength="80" value="' + escapeHtml(sf.name) + '" data-bind="sellerForm.name" />') +
           '<div class="f-pair">' +
-            sellerField("Eski narxi (so‘m)", '<input type="number" inputmode="numeric" class="text-input" placeholder="Bo‘lmasa, bo‘sh" value="' + escapeHtml(sf.oldPrice) + '" data-bind="sellerForm.oldPrice" />') +
+            sellerField("Eski narxi (so‘m)", '<input type="number" inputmode="numeric" class="text-input" placeholder="Ixtiyoriy" value="' + escapeHtml(sf.oldPrice) + '" data-bind="sellerForm.oldPrice" />') +
             sellerField("Yangi narxi (so‘m) *", '<input type="number" inputmode="numeric" class="text-input" placeholder="25000" value="' + escapeHtml(sf.price) + '" data-bind="sellerForm.price" />') +
           '</div>' +
           '<div style="margin-bottom:10px; padding:10px; border:1.5px dashed #cbd5e1; border-radius:12px; background:#f8fafc;">' +
@@ -3688,7 +3699,7 @@
           '</div>' +
           '<div class="f-pair">' +
             (feedForm
-              ? sellerField("Tayyor bo‘lishi (daqiqa) *", '<input type="number" inputmode="numeric" min="1" max="180" class="text-input" placeholder="15" value="' + escapeHtml(sf.prep || "") + '" data-bind="sellerForm.prep" />')
+              ? sellerField("Tayyor bo‘lishi, daq. *", '<input type="number" inputmode="numeric" min="1" max="180" class="text-input" placeholder="15" value="' + escapeHtml(sf.prep || "") + '" data-bind="sellerForm.prep" />')
               : sellerField("Bo‘limi", '<select class="select-input" data-bind="sellerForm.category">' + catOpts + '</select>')) +
             sellerField("Qoldiq soni *", '<input type="number" inputmode="numeric" class="text-input" placeholder="10" value="' + escapeHtml(sf.stock) + '" data-bind="sellerForm.stock" />') +
           '</div>' +
@@ -3792,7 +3803,7 @@
             '<div style="font-size:13.5px; margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(ord.addressText) + '</div>' +
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; flex-wrap:wrap;">' +
               '<div style="font-size:13.5px;"><strong>Mijoz:</strong> ' + escapeHtml(ord.customerName) + ' (' + escapeHtml(ord.customerPhone) + ')</div>' +
-              '<a class="call-link" href="' + telHref(ord.customerPhone) + '" style="padding:6px 11px; font-size:12px;">Qo‘ng‘iroq</a>' +
+              '<a class="call-link" href="' + telHref(ord.customerPhone) + '" style="padding:11px 15px; font-size:13px;">Qo‘ng‘iroq</a>' +
             '</div>' +
             renderOrderVisualItems(ord.items) +
             '<div style="display:flex; align-items:center; justify-content:space-between; font-size:13.5px; font-weight:800; color:var(--ink); margin-top:6px;">' +
@@ -3917,7 +3928,7 @@
       var day = days[k] || (days[k] = { rev: 0, n: 0, st: {} }), v = Number(o.grandTotal) || 0;
       [day, sum].forEach(function (x) { var q = x.st[o.store] || (x.st[o.store] = { rev: 0, n: 0 }); x.rev += v; x.n++; q.rev += v; q.n++; });
     }
-    var cell = function (x) { return x && x.n ? formatSom(x.rev).replace(" so‘m", "") + '<small>' + x.n + ' ta</small>' : '<span class="rev-zero">0</span>'; };
+    var cell = function (x) { return x && x.n ? formatSom(x.rev).replace("\u00a0so‘m", "") + '<small>' + x.n + ' ta</small>' : '<span class="rev-zero">0</span>'; };
     var line = function (label, x, cls) {
       var h = '<tr' + cls + '><td>' + label + '</td>';
       for (var c = 0; c < STORES.length; c++) h += '<td>' + cell(x && x.st[STORES[c].id]) + '</td>';
@@ -4076,7 +4087,7 @@
               '<span class="status-badge">' + (a.cancelled ? "Bekor qilindi" : escapeHtml(STAGES[aIdx])) + '</span>' +
             '</div>' +
             (!a.cancelled && a.stageIndex >= 1 && acceptorOf(a) ? '<div class="accepted-by">&#128100; Qabul qildi: <b>' + escapeHtml(acceptorOf(a)) + '</b></div>' : '') +
-            '<div style="font-size:12.5px; margin-bottom:2px;"><strong>Mijoz:</strong> ' + escapeHtml(a.customerName) + ' &bull; <a href="' + telHref(a.customerPhone) + '" style="color:var(--green-700); font-weight:800;">' + escapeHtml(a.customerPhone) + '</a> ' + (isBlocked(a.customerPhone) ? '<span class="low-badge">Bloklangan</span>' : '<button type="button" class="hdr-btn" style="padding:4px 9px; font-size:12px;" data-action="block-pick" data-phone="' + escapeHtml(a.customerPhone) + '">Bloklash</button>') + '</div>' +
+            '<div style="font-size:12.5px; margin-bottom:2px;"><strong>Mijoz:</strong> ' + escapeHtml(a.customerName) + ' &bull; <a href="' + telHref(a.customerPhone) + '" style="display:inline-block; padding:8px 0; color:var(--green-700); font-weight:800;">' + escapeHtml(a.customerPhone) + '</a> ' + (isBlocked(a.customerPhone) ? '<span class="low-badge">Bloklangan</span>' : '<button type="button" class="hdr-btn" style="padding:9px 11px; font-size:12px;" data-action="block-pick" data-phone="' + escapeHtml(a.customerPhone) + '">Bloklash</button>') + '</div>' +
             '<div style="font-size:12px; color:var(--muted); margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(a.addressText) + ' &bull; ' + (isTodayMs(tsMs(a.createdAt)) ? '' : 'Kecha ') + hhmm(tsMs(a.createdAt)) + (a.rating ? ' &bull; Baho: ' + Number(a.rating) + ' &#9733;' : '') + '</div>' +
             renderOrderVisualItems(a.items) +
             '<div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px;">' +
@@ -4103,7 +4114,7 @@
             '<span>&#128737;&#65039; SUPER_ADMIN</span>' +
             '<button type="button" class="danger-btn" data-action="lock-admin">Chiqish</button>' +
           '</div>' +
-          '<div class="stat-grid">' +
+          '<div class="stat-grid stat-first">' +
             '<div class="stat-card"><div class="stat-label">Bugungi zakazlar</div><div class="stat-val">' + activeOrders + ' ta</div></div>' +
             storeStats +
           '</div>' +
