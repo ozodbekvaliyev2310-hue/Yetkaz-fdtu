@@ -2161,7 +2161,7 @@
       /* Sotuvchi zakazlar bilan ishlamaydi — buyurtmalarni yuklamaymiz (o'qishlar tejaladi) */
       if (staff && staff.role === "seller") { setStaffOrders([]); return; }
       /* Kuryer va admin: oxirgi 2 kun. PRO: 3 kunlik tushum uchun 5 kun (kech yetkazilganlari ham kirsin) */
-      var windowDays = staff && (staff.role === "pro" || (staff.role === "admin" && !proReady())) ? PRO_WINDOW_DAYS : STAFF_WINDOW_DAYS;
+      var windowDays = staff && (staff.role === "pro") ? PRO_WINDOW_DAYS : STAFF_WINDOW_DAYS;
       var oq = F.query(F.collection(fs, "orders"), F.where("createdAt", ">=", F.Timestamp.fromMillis(Date.now() - windowDays * 86400000)), F.orderBy("createdAt", "desc"), F.limit(5000));
       var onOrders = function (snap) {
         setStaffOrders(snap.docs.map(withId).filter(function (o) { var ms = tsMs(o.createdAt); return !ms || ms >= Date.now() - windowDays * 86400000; }));
@@ -3928,8 +3928,30 @@
       '<div class="rev-wrap" style="margin-top:10px;"><table class="rev-table"><thead>' + head + '<th>Jami</th></tr></thead><tbody>' + rows + line(PRO_DAYS + ' kun', sum, ' class="rev-sum" id="pro-sum"') + '</tbody></table></div>' +
       '<p class="muted-note" style="margin-top:8px;">So‘mda. Faqat «Yetkazildi» bosilgan zakazlar.</p></div>';
   }
-  function renderProTop() {
-    var n = Math.max(1, Math.min(PRO_DAYS, Number(ui.topDays) || 1)), today = uzDay(nowMs()), map = {}, list = [], pick = '', rows = '';
+  /* Admin: faqat bugungi kun (Toshkent vaqti, 00:00 da o'zi noldan boshlanadi) */
+  var LEFT_HOURS = 12;          // kechadan qolgan, hali yetkazilmagan zakaz shuncha soat ko'rinib turadi
+  function isTodayMs(ms) { return !ms || uzDay(ms) >= uzDay(nowMs()); }
+  function adminOrderShown(o) {
+    var ms = tsMs(o.createdAt);
+    return isTodayMs(ms) || (!o.cancelled && (Number(o.stageIndex) || 0) < 4 && ms >= nowMs() - LEFT_HOURS * 3600000);
+  }
+  function renderTodayRevenue() {
+    var now = new Date(nowMs() + WORK_HOURS.utcOffset * 3600000), today = uzDay(nowMs()), rev = 0, n = 0, st = {}, rows = '';
+    for (var i = 0; i < data.orders.length; i++) {
+      var o = data.orders[i];
+      if (deliveredDay(o) !== today) continue;
+      var v = Number(o.grandTotal) || 0, q = st[o.store] || (st[o.store] = { rev: 0, n: 0 });
+      rev += v; n++; q.rev += v; q.n++;
+    }
+    for (var s = 0; s < STORES.length; s++) {
+      var x = st[STORES[s].id] || { rev: 0, n: 0 };
+      rows += '<div class="top-row"><span><b>' + escapeHtml(STORES[s].name) + '</b></span><strong>' + formatSom(x.rev) + '<small>' + x.n + ' ta zakaz</small></strong></div>';
+    }
+    return '<div class="card" id="today-rev"><h4 class="section-title">Bugungi tushum: ' + now.getUTCDate() + '-' + UZ_MONTHS[now.getUTCMonth()] + '</h4><div class="rev-today-total">' + formatSom(rev) + ' <small>(' + n + ' ta zakaz)</small></div>' + rows +
+      '<p class="muted-note" style="margin-top:8px;">Faqat «Yetkazildi» bosilgan zakazlar. Har kuni 00:00 da noldan boshlanadi.</p></div>';
+  }
+  function renderProTop(todayOnly) {
+    var n = todayOnly ? 1 : Math.max(1, Math.min(PRO_DAYS, Number(ui.topDays) || 1)), today = uzDay(nowMs()), map = {}, list = [], pick = '', rows = '';
     for (var i = 0; i < data.orders.length; i++) {
       var o = data.orders[i], k = deliveredDay(o);
       if (k === null || k > today || k <= today - n) continue;
@@ -3943,7 +3965,7 @@
     list.sort(function (a, b) { return b.qty - a.qty || b.sum - a.sum; });
     for (var d = 1; d <= PRO_DAYS; d++) pick += '<button type="button" class="' + (d === n ? "active" : "") + '" data-action="top-days" data-n="' + d + '">' + (d === 1 ? 'Bugun' : d + ' kun') + '</button>';
     for (var r = 0; r < Math.min(10, list.length); r++) rows += '<div class="top-row"><span>' + (r + 1) + '. <b>' + escapeHtml(list[r].name) + '</b><small>' + escapeHtml(storeName(list[r].store)) + '</small></span><strong>' + list[r].qty + ' ta<small>' + formatSom(list[r].sum) + '</small></strong></div>';
-    return '<div class="card"><h4 class="section-title">Top mahsulotlar: ' + (n === 1 ? 'bugun' : 'oxirgi ' + n + ' kun') + '</h4><div class="day-pick" role="group" aria-label="Necha kun">' + pick + '</div>' + (rows || '<p class="muted-note">Bu kunlarda yetkazilgan zakaz yo‘q.</p>') + '</div>';
+    return '<div class="card"><h4 class="section-title">Top mahsulotlar: ' + (n === 1 ? 'bugun' : 'oxirgi ' + n + ' kun') + '</h4>' + (todayOnly ? '' : '<div class="day-pick" role="group" aria-label="Necha kun">' + pick + '</div>') + (rows || '<p class="muted-note">' + (todayOnly ? 'Bugun hali' : 'Bu kunlarda') + ' yetkazilgan zakaz yo‘q.</p>') + '</div>';
   }
   function renderPasswords(list) {
     var h = '<p class="muted-note" style="margin-bottom:12px;">Parol kamida 8 belgi. Almashtirilgach, eski parol bilan ochiq turgan panellar chiqib ketadi.</p>';
@@ -4011,10 +4033,10 @@
   }
 
   function renderAdminPanel() {
-    var recent = data.orders.filter(function (o) { var ms = tsMs(o.createdAt); return !ms || ms >= nowMs() - STAFF_WINDOW_DAYS * 86400000; });
+    var recent = data.orders.filter(adminOrderShown);
     var perStore = {}, activeOrders = 0;
     for (var j = 0; j < recent.length; j++) {
-      if (recent[j].cancelled) continue;
+      if (recent[j].cancelled || !isTodayMs(tsMs(recent[j].createdAt))) continue;
       perStore[recent[j].store] = (perStore[recent[j].store] || 0) + 1;
       activeOrders++;
     }
@@ -4034,7 +4056,7 @@
 
     var ordersHtml = "";
     if (filtered.length === 0) {
-      ordersHtml = '<p class="muted-note">Buyurtmalar topilmadi.</p>';
+      ordersHtml = '<p class="muted-note">' + (searchOrd ? 'Buyurtmalar topilmadi.' : 'Bugun hali zakaz yo‘q.') + '</p>';
     } else {
       for (var ao = 0; ao < Math.min(filtered.length, adminLimit); ao++) {
         var a = filtered[ao];
@@ -4047,7 +4069,7 @@
             '</div>' +
             (!a.cancelled && a.stageIndex >= 1 && acceptorOf(a) ? '<div class="accepted-by">&#128100; Qabul qildi: <b>' + escapeHtml(acceptorOf(a)) + '</b></div>' : '') +
             '<div style="font-size:12.5px; margin-bottom:2px;"><strong>Mijoz:</strong> ' + escapeHtml(a.customerName) + ' &bull; <a href="' + telHref(a.customerPhone) + '" style="color:var(--green-700); font-weight:800;">' + escapeHtml(a.customerPhone) + '</a> ' + (isBlocked(a.customerPhone) ? '<span class="low-badge">Bloklangan</span>' : '<button type="button" class="hdr-btn" style="padding:4px 9px; font-size:12px;" data-action="block-pick" data-phone="' + escapeHtml(a.customerPhone) + '">Bloklash</button>') + '</div>' +
-            '<div style="font-size:12px; color:var(--muted); margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(a.addressText) + ' &bull; ' + hhmm(tsMs(a.createdAt)) + (a.rating ? ' &bull; Baho: ' + Number(a.rating) + ' &#9733;' : '') + '</div>' +
+            '<div style="font-size:12px; color:var(--muted); margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(a.addressText) + ' &bull; ' + (isTodayMs(tsMs(a.createdAt)) ? '' : 'Kecha ') + hhmm(tsMs(a.createdAt)) + (a.rating ? ' &bull; Baho: ' + Number(a.rating) + ' &#9733;' : '') + '</div>' +
             renderOrderVisualItems(a.items) +
             '<div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px;">' +
               '<strong>' + formatSom(a.grandTotal) + ' (' + escapeHtml(a.paymentMethod) + ')</strong>' +
@@ -4058,12 +4080,13 @@
     }
 
     var auditHtml = "";
-    for (var au = 0; au < Math.min(15, data.audit.length); au++) {
-      var e = data.audit[au];
+    var auditToday = data.audit.filter(function (x) { return isTodayMs(tsMs(x.at)); });
+    for (var au = 0; au < Math.min(15, auditToday.length); au++) {
+      var e = auditToday[au];
       var t = e.time || hhmm(tsMs(e.at));
       auditHtml += '<div style="font-size:12px; padding:5px 0; border-bottom:1px solid var(--line);"><strong>[' + escapeHtml(t) + ']</strong> ' + escapeHtml(e.text) + (e.by ? ' <span style="color:var(--muted);">&mdash; ' + escapeHtml(e.by) + '</span>' : '') + '</div>';
     }
-    if (!auditHtml) auditHtml = '<p class="muted-note">Hali yozuvlar yo‘q.</p>';
+    if (!auditHtml) auditHtml = '<p class="muted-note">Bugun hali yozuv yo‘q.</p>';
 
     return (
       '<div>' +
@@ -4073,22 +4096,22 @@
             '<button type="button" class="danger-btn" data-action="lock-admin">Chiqish</button>' +
           '</div>' +
           '<div class="stat-grid">' +
-            '<div class="stat-card"><div class="stat-label">Zakazlar (' + STAFF_WINDOW_DAYS + ' kun)</div><div class="stat-val">' + activeOrders + ' ta</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Bugungi zakazlar</div><div class="stat-val">' + activeOrders + ' ta</div></div>' +
             storeStats +
           '</div>' +
           '<div class="alert-bar"><span>&#9993;&#65039; Telegram bildirishnoma: yangi zakaz botga keladi.</span><button type="button" class="alert-test" data-action="test-telegram">Sinash</button></div>' +
         '</div>' +
-        (proReady() ? '' : renderProRevenue() + renderProTop()) +
+        (proReady() ? '' : renderTodayRevenue() + renderProTop(true)) +
         (rulesNew ? renderStoreSettings() + renderMembers() + renderBlocked() : '') +
         renderTelegramCard() +
         '<div class="card">' +
-          '<h4 class="section-title">Buyurtmalar nazorati (' + filtered.length + ')</h4>' +
+          '<h4 class="section-title">Bugungi buyurtmalar (' + filtered.length + ')</h4>' +
           '<input type="text" class="text-input" placeholder="ID, ism, telefon yoki manzil..." value="' + escapeHtml(ui.orderSearch) + '" data-bind="orderSearch" style="margin-bottom:10px;" />' +
           ordersHtml +
           (filtered.length > adminLimit ? '<button type="button" class="secondary-btn more-btn" data-action="admin-more">Yana ko‘rsatish (' + (filtered.length - adminLimit) + ' ta qoldi)</button>' : '') +
         '</div>' +
         '<div class="card">' +
-          '<h4 class="section-title">Audit jurnali</h4>' +
+          '<h4 class="section-title">Bugungi audit jurnali</h4>' +
           auditHtml +
         '</div>' +
       '</div>'
