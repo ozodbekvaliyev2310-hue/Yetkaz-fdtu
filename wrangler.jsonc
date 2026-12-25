@@ -1,0 +1,15 @@
+{
+  // YETKAZ FDTU: sayt va server bitta Cloudflare Worker'da. Bazalar (D1) birinchi joylashda o'zi ochiladi.
+  // Kalitlar bu yerda YO'Q: BOT_TOKEN va FIREBASE_KEY Cloudflare'da Secret bo'lib turadi.
+  "name": "yetkaz-fdtu",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "./site" },
+  "d1_databases": [
+    { "binding": "DB" },
+    { "binding": "ARXIV" }
+  ],
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+  "keep_vars": true
+}

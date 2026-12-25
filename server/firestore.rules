@@ -1,0 +1,205 @@
+rules_version = '2';
+
+/* YETKAZ FDTU — Firestore qoidalari (sotuvchi, kuryer, admin, PRO) */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ===== Kim kirgan ===== */
+    function signedIn() { return request.auth != null; }
+    function staffData() { return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data; }
+    /* Parol almashtirilgach, eski kirish (auth_time) kuchini yo'qotadi */
+    function isStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && request.auth.token.auth_time >= staffData().get('validAfter', 0);
+    }
+    function hasRole(roles) { return isStaff() && staffData().role in roles; }
+
+    /* ===== Do'konlar ===== */
+    function isStore(id) { return id in ['milliy', 'eco']; }
+    /* Sotuvchining do'koni hisobidan aniqlanadi */
+    function sellerStore() {
+      let s = staffData().get('store', '');
+      let mail = request.auth.token.get('email', '');
+      return isStore(s) ? s : (mail == 'milliy@yetkaz-fdtu.app' ? 'milliy' : (mail == 'eco@yetkaz-fdtu.app' ? 'eco' : ''));
+    }
+    function canEdit(store) { return hasRole(['admin']) || (hasRole(['seller']) && sellerStore() == store); }
+
+    /* Ish vaqti: Toshkent (UTC+5), daqiqalarda. Yarim tundan o'tishi mumkin. Sozlanmagan bo'lsa 07:00-23:00 */
+    function minuteNow() { return (request.time.hours() * 60 + request.time.minutes() + 300) % 1440; }
+    function inHours(open, close) {
+      return open < close ? (minuteNow() >= open && minuteNow() < close) : (minuteNow() >= open || minuteNow() < close);
+    }
+    function storeOpen(id) {
+      return exists(/databases/$(database)/documents/stores/$(id))
+        ? inHours(get(/databases/$(database)/documents/stores/$(id)).data.open, get(/databases/$(database)/documents/stores/$(id)).data.close)
+        : inHours(420, 1380);
+    }
+
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    /* ===== Xodimlar: rolni faqat o'zi o'qiydi, saytdan hech kim yoza olmaydi ===== */
+    match /staff/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+
+    /* ===== Do'kon vaqti va telefoni ===== */
+    match /stores/{id} {
+      allow read: if true;
+      allow create, update: if hasRole(['admin']) && isStore(id)
+        && request.resource.data.keys().hasOnly(['open', 'close', 'phone'])
+        && request.resource.data.open is int && request.resource.data.open >= 0 && request.resource.data.open < 1440
+        && request.resource.data.close is int && request.resource.data.close >= 0 && request.resource.data.close < 1440
+        && request.resource.data.open != request.resource.data.close
+        && request.resource.data.phone is string
+        && (request.resource.data.phone == '' || request.resource.data.phone.matches('^[+]998 [0-9]{2} [0-9]{3} [0-9]{2} [0-9]{2}$'));
+    }
+
+    /* ===== Mahsulotlar ===== */
+    function validProduct(d) {
+      return d.name is string && d.name.size() >= 1 && d.name.size() <= 80
+        && isStore(d.store)
+        && d.category is string && d.category.size() <= 40
+        && d.price is int && d.price > 0
+        && d.oldPrice is int && d.oldPrice >= 0
+        && d.stock is int && d.stock >= 0
+        && d.img is string && d.img.size() < 700000
+        && (d.get('low', null) == null || (d.low is int && d.low >= 0));
+    }
+    /* Mijoz faqat qoldiqni, faqat shu lahzadagi o'z zakazi bilan birga kamaytira oladi */
+    function soldNow() {
+      let o = getAfter(/databases/$(database)/documents/orders/$(request.resource.data.lastOrderId)).data;
+      return changed().hasOnly(['stock', 'lastOrderId'])
+        && request.resource.data.stock is int
+        && request.resource.data.stock >= 0
+        && request.resource.data.stock < resource.data.stock
+        && o.customerUid == request.auth.uid
+        && o.createdAt == request.time
+        && o.store == resource.data.store;
+    }
+    match /products/{id} {
+      allow read: if true;
+      allow create: if canEdit(request.resource.data.store)
+        && request.resource.data.keys().hasOnly(['name', 'store', 'category', 'oldPrice', 'price', 'stock', 'img', 'low', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && validProduct(request.resource.data);
+      /* Tushum sonlari (soldCount, revenue) mahsulotda endi saqlanmaydi */
+      allow update: if canEdit(resource.data.store) && canEdit(request.resource.data.store)
+        && changed().hasOnly(['name', 'store', 'category', 'oldPrice', 'price', 'stock', 'img', 'low', 'soldCount', 'revenue'])
+        && !request.resource.data.keys().hasAny(['soldCount', 'revenue'])
+        && validProduct(request.resource.data);
+      allow update: if signedIn() && soldNow();
+      allow delete: if canEdit(resource.data.store);
+    }
+
+    /* ===== Zakazlar ===== */
+    function limitTouched() {
+      return getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.last == request.time;
+    }
+    function validOrder(d) {
+      return d.keys().hasOnly(['customerUid', 'orderNumber', 'store', 'storeLabel', 'items', 'grandTotal', 'addressText', 'customerName', 'customerPhone', 'paymentMethod', 'stageIndex', 'cancelled', 'rating', 'createdAt'])
+        && d.customerUid == request.auth.uid
+        && d.createdAt == request.time
+        && isStore(d.store)
+        && d.stageIndex == 0 && d.cancelled == false && d.rating == 0
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 30
+        && d.grandTotal is int && d.grandTotal > 0
+        && d.orderNumber is string && d.orderNumber.size() <= 20
+        && d.storeLabel is string && d.storeLabel.size() <= 60
+        && d.addressText is string && d.addressText.size() >= 1 && d.addressText.size() <= 120
+        && d.customerName is string && d.customerName.size() >= 1 && d.customerName.size() <= 60
+        && d.customerPhone is string && d.customerPhone.matches('^[+]998 [0-9]{2} [0-9]{3} [0-9]{2} [0-9]{2}$')
+        && d.paymentMethod == 'Naqd pul';
+    }
+    /* Kuryer: faqat keyingi bosqich, vaqtlar faqat server soati bilan */
+    function nextStage() {
+      return resource.data.cancelled == false
+        && request.resource.data.stageIndex == resource.data.stageIndex + 1
+        && request.resource.data.stageIndex <= 4
+        && (request.resource.data.stageIndex == 1
+          ? (changed().hasOnly(['stageIndex', 'acceptedBy', 'acceptedAt'])
+            && request.resource.data.acceptedBy is string && request.resource.data.acceptedBy.size() >= 1 && request.resource.data.acceptedBy.size() <= 40
+            && request.resource.data.acceptedAt == request.time)
+          : (request.resource.data.stageIndex == 4
+            ? (changed().hasOnly(['stageIndex', 'deliveredAt']) && request.resource.data.deliveredAt == request.time)
+            : changed().hasOnly(['stageIndex'])));
+    }
+    /* Qora ro'yxatdagi raqam zakaz bera olmaydi. Raqam ko'rinishi bir xil (+998 90 123 45 67), shuning uchun aylanib o'tib bo'lmaydi */
+    function notBlocked(phone) { return !exists(/databases/$(database)/documents/blocked/$(phone)); }
+    match /blocked/{phone} {
+      allow read, delete: if hasRole(['admin']);
+      allow create, update: if hasRole(['admin'])
+        && phone.matches('^[+]998 [0-9]{2} [0-9]{3} [0-9]{2} [0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['reason', 'at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.reason is string && request.resource.data.reason.size() >= 1 && request.resource.data.reason.size() <= 200;
+    }
+    match /orders/{id} {
+      allow read: if signedIn() && resource.data.customerUid == request.auth.uid;
+      allow read: if hasRole(['courier', 'admin', 'pro']);
+      allow create: if signedIn() && validOrder(request.resource.data) && notBlocked(request.resource.data.customerPhone) && storeOpen(request.resource.data.store) && limitTouched();
+      allow update: if hasRole(['courier']) && nextStage();
+      allow update: if hasRole(['admin']) && changed().hasOnly(['cancelled']) && resource.data.cancelled == false && request.resource.data.cancelled == true;
+      allow update: if signedIn() && resource.data.customerUid == request.auth.uid
+        && changed().hasOnly(['rating']) && resource.data.rating == 0 && resource.data.stageIndex == 4
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5;
+    }
+
+    /* Bitta mijoz 20 soniyada bir marta */
+    match /limits/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(20, 's');
+    }
+
+    /* Zakaz raqami hisoblagichi */
+    match /meta/counter {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['seq'])
+        && request.resource.data.seq is int && request.resource.data.seq >= 1 && request.resource.data.seq <= 2 && limitTouched();
+      allow update: if signedIn() && request.resource.data.keys().hasOnly(['seq'])
+        && request.resource.data.seq is int
+        && request.resource.data.seq > resource.data.seq && request.resource.data.seq <= resource.data.seq + 2 && limitTouched();
+    }
+
+    /* Telegram qabul qiluvchilar: faqat admin */
+    match /meta/telegram {
+      allow get, create, update: if hasRole(['admin']);
+    }
+
+    /* Yetkazuvchi a'zolar ismi: xodimlar o'qiydi, faqat admin o'zgartiradi */
+    match /meta/team {
+      allow get: if isStaff();
+      allow create, update: if hasRole(['admin'])
+        && request.resource.data.keys().hasOnly(['names'])
+        && request.resource.data.names is list && request.resource.data.names.size() >= 1 && request.resource.data.names.size() <= 20;
+    }
+
+    /* Mijoz izohi: bitta zakazga bitta, faqat zakaz egasi yozadi, faqat PRO o'qiydi */
+    match /comments/{orderId} {
+      allow read: if hasRole(['pro']);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['customerUid', 'orderNumber', 'store', 'text', 'at'])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 500
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.customerUid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.orderNumber == request.resource.data.orderNumber
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.store == request.resource.data.store;
+    }
+
+    /* Jurnal */
+    match /audit/{id} {
+      allow read: if hasRole(['admin']);
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['text', 'by', 'at'])
+        && request.resource.data.text is string && request.resource.data.text.size() <= 300
+        && request.resource.data.by is string && request.resource.data.by.size() <= 100
+        && request.resource.data.at == request.time;
+    }
+
+    /* Yuqorida yozilmagan hamma narsa taqiqlangan */
+  }
+}

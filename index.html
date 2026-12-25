@@ -1203,6 +1203,14 @@
       .ph-slots .ph-add b { font-size: 17px; }
       .team-chips .team-chip { font-size: 13px; padding: 0 2px; }
     }
+    .cat-chunk { margin-bottom: 12px; }
+    .cat-chunk.feed { margin-bottom: 24px; }
+    .cat-chunk.shut { display: block; visibility: hidden; }
+    html, body, #app, .main-scroll, .main-scroll * { overflow-anchor: none; }
+    .cat-end { min-height: 1px; text-align: center; }
+    .hist-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .hist-row small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+    .hist-row > span:last-child { text-align: right; flex-shrink: 0; }
     .wait-tip { margin: 8px 0 12px; padding: 12px 14px; border-radius: 16px; background: #fef3c7; color: #78350f; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.4; }
     .wait-tip b { font-size: 15px; font-weight: 900; }
     .wait-tip a { color: inherit; font-weight: 800; white-space: nowrap; }
@@ -1499,14 +1507,15 @@
     return "tel:+" + String(phone || "").replace(/\D/g, "");
   }
 
-  var catalogLimit = 30;
+  var PAGE = 20;               // mijozga mahsulotlar shunchadan ochiladi
+  var HIST = 10;               // mijozga oxirgi nechta zakazi ko'rinadi, "Yana ko'rsatish" yana shuncha qo'shadi
   var sellerLimit = 40;
   var adminLimit = 50;
   var imgProcessing = false;   // sotuvchi rasmi tayyorlanayotgan payt
   var TRACK_HOURS = 12;
   var LAST_BATCH_MS = 3 * 60 * 1000; /* bitta buyurtma vaqtida yaratilgan zakazlar */        // mijoz kuzatishida necha soatlik zakazlar ko'rinadi
   var ALERT_FRESH_MIN = 15;    // signal faqat shu daqiqa ichida berilgan zakazlar uchun
-  var STAFF_WINDOW_DAYS = 2;    // kuryer va admin panelida necha kunlik zakazlar
+  /* kuryer va admin paneli: faqat bugungi va hali yopilmagan zakazlar */
   var PRO_WINDOW_DAYS = 5;
   var PRO_DAYS = 3;             // tushum va top mahsulotlar necha kunlik
   var orderNumberById = {};
@@ -1608,11 +1617,24 @@
     return p;
   }
   function isFeed(storeId) { return (findStore(storeId) || {}).view === "feed"; }
+  var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  /* Sekin internetda rasm uzilib qolsa: 2 marta qayta urinadi, keyin mahsulot belgisi chiqadi */
+  document.addEventListener("error", function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== "IMG" || !im.getAttribute("data-fb")) return;
+    var n = Number(im.getAttribute("data-try")) || 0, was = im.getAttribute("src") || "";
+    if (was.indexOf("data:") === 0) return;
+    im.setAttribute("data-try", n + 1);
+    if (n >= 2 || was.indexOf("blob:") === 0) { im.src = im.getAttribute("data-fb"); return; }
+    im.src = BLANK;
+    setTimeout(function () { im.src = was; }, 1500 + n * 4000);
+  }, true);
   var galPos = {}; /* mijoz qaysi rasmgacha surgani: sahifa yangilansa ham joyida qoladi */
   function photoHtml(item, fallbackSrc) {
     var list = photosOf(item.img);
     var tag = function (src, later) {
-      return '<img class="prod-img" loading="lazy" decoding="async" ' + (later ? 'data-src="' : 'src="') + escapeHtml(imgUrl(src) || fallbackSrc) + '" onerror="this.onerror=null;this.src=\'' + fallbackSrc + '\'" alt="' + escapeHtml(item.name) + '" />';
+      var u = imgUrl(src);
+      return '<img class="prod-img" decoding="async" ' + (later ? 'data-src="' + escapeHtml(u) + '"' : (u ? 'src="' + BLANK + '" data-near="' + escapeHtml(u) + '"' : 'src="' + fallbackSrc + '"' + (item.lazy ? ' data-lazy="' + escapeHtml(item.id) + '"' : ''))) + ' data-fb="' + fallbackSrc + '" alt="' + escapeHtml(item.name) + '" />';
     };
     if (list.length < 2) return tag(list[0] || "", false);
     var opened = Object.prototype.hasOwnProperty.call(galPos, item.id), at = opened ? Math.min(galPos[item.id], list.length - 1) : 0;
@@ -1697,6 +1719,7 @@
   function defaultUi() {
     return {
       courierName: "",
+      hist: { at: 0, more: false, list: [] },
       acceptedBy: {},
       entered: false,
       selectedStore: null,
@@ -1787,6 +1810,7 @@
       }
     } catch (e) { base.acceptedBy = {}; }
     base.courierName = String(base.courierName || "").slice(0, 40);
+    if (!Array.isArray(base.hist.list)) base.hist = { at: 0, more: false, list: [] };
     if (!Array.isArray(base.commented)) base.commented = [];
     if (!Array.isArray(base.tgWait)) base.tgWait = [];
     if (!Array.isArray(base.cart)) base.cart = [];
@@ -1812,6 +1836,17 @@
         /* Botdagi tugmadan kelgan — Abdulaziz paneli tanlangan bo'ladi, faqat parol kiritadi */
         var rol = String(qs.get("rol") || "courier");
         if (staffLoginById(rol)) { ui.login.selectedRole = rol; ui.login.pwInput = ""; }
+      }
+    } catch (e) {}
+    /* Eski manzildan ko'chib kelgan mijozning savati (manzilning # qismi serverga yuborilmaydi) */
+    try {
+      var moved = /[#&]savat=([^&]+)/.exec(window.location.hash);
+      if (moved) {
+        var list = JSON.parse(decodeURIComponent(moved[1]));
+        if (Array.isArray(list) && !ui.cart.length) ui.cart = list.slice(0, 60).filter(function (x) { return x && /^[A-Za-z0-9_-]{1,60}$/.test(x.p) && x.q > 0; }).map(function (x) { return { productId: x.p, qty: Math.min(999, Math.round(x.q)), store: findStore(x.s) ? x.s : undefined }; });
+        if (ui.cart.length) ui.entered = true;
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        saveUi();
       }
     } catch (e) {}
     /* Telegram ichida ochilgan bo'lsa — butun ekranga yoyamiz */
@@ -1844,6 +1879,9 @@
     ready: false,
     error: "",
     loadedStores: {},
+    full: {},        // do'konning hamma mahsuloti ma'lum (server ro'yxati)
+    fresh: {},       // ro'yxat hozir serverdan tasdiqlangan (telefondagi eski nusxa emas)
+    gone: {},        // server "bunday mahsulot yo'q" degan
     mineLoaded: !CLOUD
   };
   var staff = null;   // { role, store, label }
@@ -1891,11 +1929,14 @@
     });
   }
 
+  var prodIdx = {}, prodIdxOf = null;
   function findProduct(id) {
-    for (var i = 0; i < data.products.length; i++) {
-      if (data.products[i].id === id) return data.products[i];
+    if (prodIdxOf !== data.products) {
+      prodIdxOf = data.products;
+      prodIdx = {};
+      for (var i = 0; i < data.products.length; i++) prodIdx[data.products[i].id] = data.products[i];
     }
-    return null;
+    return Object.prototype.hasOwnProperty.call(prodIdx, id) ? prodIdx[id] : null;
   }
 
   function sortedByTime(list) {
@@ -2135,24 +2176,79 @@
       return "";
     }
 
+    /* Mijoz: faol zakazlari bittadan jonli kuzatiladi; oxirgi 10 tasi Kuzatish ochilganda bir marta o'qiladi va telefonda saqlanadi */
+    var mineSubs = {}, histBusy = false;
     function clearMine() {
-      if (mineUnsub) {
-        try { mineUnsub(); } catch (e) {}
-      }
-      mineUnsub = null;
+      for (var k in mineSubs) if (Object.prototype.hasOwnProperty.call(mineSubs, k)) { try { mineSubs[k](); } catch (e) {} }
+      mineSubs = {};
       data.myOrders = {};
+      histBusy = false;
     }
-    function watchMine(small) {
+    function lite(o) {
+      return { id: o.id, store: o.store, storeLabel: o.storeLabel, orderNumber: o.orderNumber, items: o.items, grandTotal: o.grandTotal, addressText: o.addressText, paymentMethod: o.paymentMethod,
+        stageIndex: o.stageIndex, cancelled: !!o.cancelled, rating: o.rating || 0, createdAt: tsMs(o.createdAt) };
+    }
+    function isClosed(o) { return !!o.cancelled || (Number(o.stageIndex) || 0) >= STAGES.length - 1; }
+    function keepHist() {
+      var l = [];
+      for (var k in data.myOrders) if (Object.prototype.hasOwnProperty.call(data.myOrders, k) && tsMs(data.myOrders[k].createdAt)) l.push(lite(data.myOrders[k]));
+      l.sort(function (a, b) { return b.createdAt - a.createdAt; });
+      ui.hist.list = l.slice(0, HIST);
+      saveUi();
+    }
+    function mineChanged(m) {
+      notifyMyStatus(data.myOrders, m);
+      data.myOrders = m;
+      data.mineLoaded = true;
+      keepHist();
+      render();
+    }
+    function watchMine() {
       clearMine();
-      var q = F.query(F.collection(fs, "orders"), F.where("customerUid", "==", uid), F.limit(small === true ? 30 : 300));
-      mineUnsub = F.onSnapshot(q, function (snap) {
-        var m = {};
+      for (var h = 0; h < ui.hist.list.length; h++) if (ui.hist.list[h] && ui.hist.list[h].id) data.myOrders[ui.hist.list[h].id] = ui.hist.list[h];
+      var recent = Date.now() - (Number(ui.lastOrderAt) || 0) < TRACK_HOURS * 3600000, ids = ui.myOrderIds.slice(0, 4);
+      for (var i = 0; i < ids.length; i++) {
+        var known = data.myOrders[ids[i]];
+        if (known ? !isClosed(known) : recent || ui.activeTab === "track") watchOne(ids[i]);
+      }
+      if (!Object.keys(mineSubs).length) data.mineLoaded = true;
+    }
+    function watchOne(id) {
+      if (mineSubs[id] || !uid) return;
+      mineSubs[id] = F.onSnapshot(F.doc(fs, "orders", id), function (d) {
+        if (!d.exists()) { if (!(d.metadata && d.metadata.fromCache)) { data.mineLoaded = true; render(); } return; }
+        var m = Object.assign({}, data.myOrders);
+        m[id] = withId(d);
+        mineChanged(m);
+      }, function () {
+        /* Qoida bitta hujjatni emas, faqat "o'z zakazlarim" ro'yxatini ochsa */
+        if (mineSubs["*"] || !uid) return;
+        mineSubs["*"] = F.onSnapshot(F.query(F.collection(fs, "orders"), F.where("customerUid", "==", uid), F.limit(HIST)), function (snap) {
+          var m = Object.assign({}, data.myOrders);
+          snap.docs.forEach(function (d) { m[d.id] = withId(d); });
+          mineChanged(m);
+        }, function () { data.mineLoaded = true; render(); });
+      });
+    }
+    /* Zakaz nomi vaqtga teskari o'sadi (newOrderId), shuning uchun nom bo'yicha birinchi 10 tasi — eng yangi 10 tasi */
+    function loadHist(more) {
+      if (histBusy || !uid || !fs || !isOnline() || (staff && !more)) return;
+      if (!more && (ui.hist.at && Date.now() - ui.hist.at < 7 * 86400000 || !ui.myOrderIds.length)) return;
+      histBusy = true;
+      var parts = [F.collection(fs, "orders"), F.where("customerUid", "==", uid), F.orderBy(F.documentId())];
+      if (more && ui.hist.last) parts.push(F.startAfter(ui.hist.last));
+      parts.push(F.limit(HIST));
+      F.getDocs(F.query.apply(null, parts)).then(function (snap) {
+        histBusy = false;
+        if (snap.metadata && snap.metadata.fromCache) return;
+        var m = Object.assign({}, data.myOrders);
         snap.docs.forEach(function (d) { m[d.id] = withId(d); });
-        notifyMyStatus(data.myOrders, m);
-        data.myOrders = m;
-        data.mineLoaded = true;
-        render();
-      }, function () { if (small !== true) { watchMine(true); return; } data.mineLoaded = true; render(); });
+        ui.hist.at = Date.now();
+        ui.hist.more = snap.docs.length === HIST;
+        if (snap.docs.length) ui.hist.last = snap.docs[snap.docs.length - 1].id;
+        if (more) histShown += HIST;
+        mineChanged(m);
+      }, function (e) { histBusy = false; ui.hist.at = Date.now() - 7 * 86400000 + 60000; if (more) showToast(errText(e)); });
     }
 
     function url(m) {
@@ -2169,21 +2265,62 @@
       o.id = d.id;
       return o;
     }
-    function watchStaff() {
-      clearStaffSubs();
-      resetStaffAlerts();
-      /* Sotuvchi zakazlar bilan ishlamaydi — buyurtmalarni yuklamaymiz (o'qishlar tejaladi) */
-      if (staff && staff.role === "seller") { setStaffOrders([]); return; }
-      /* Kuryer va admin: oxirgi 2 kun. PRO: 3 kunlik tushum uchun 5 kun (kech yetkazilganlari ham kirsin) */
-      var windowDays = staff && (staff.role === "pro") ? PRO_WINDOW_DAYS : STAFF_WINDOW_DAYS;
-      var oq = F.query(F.collection(fs, "orders"), F.where("createdAt", ">=", F.Timestamp.fromMillis(Date.now() - windowDays * 86400000)), F.orderBy("createdAt", "desc"), F.limit(5000));
-      var onOrders = function (snap) {
-        setStaffOrders(snap.docs.map(withId).filter(function (o) { var ms = tsMs(o.createdAt); return !ms || ms >= Date.now() - windowDays * 86400000; }));
+    function dayStart(day) { return day * 86400000 - WORK_HOURS.utcOffset * 3600000; }
+    var staffDay = 0;
+    function byTime(a, b) { return (tsMs(b.createdAt) || Infinity) - (tsMs(a.createdAt) || Infinity) || 0; }
+    /* Kuryer va admin: bugungi zakazlar jonli, oldingi kunlardan faqat hali yopilmaganlari */
+    function watchToday() {
+      staffDay = uzDay(nowMs());
+      var from = dayStart(staffDay), today = [], old = {}, ready = false;
+      var show = function () {
+        if (!ready) return;
+        var l = today.slice();
+        for (var k in old) if (Object.prototype.hasOwnProperty.call(old, k)) l.push(old[k]);
+        setStaffOrders(l.sort(byTime));
         render();
       };
-      staffUnsubs.push(F.onSnapshot(oq, onOrders, function () {
-        staffUnsubs.push(F.onSnapshot(F.query(F.collection(fs, "orders"), F.orderBy("createdAt", "desc"), F.limit(300)), onOrders, function (e) { showToast(errText(e)); }));
-      }));
+      var orders = F.collection(fs, "orders");
+      staffUnsubs.push(F.onSnapshot(F.query(orders, F.where("createdAt", ">=", F.Timestamp.fromMillis(from)), F.orderBy("createdAt", "desc"), F.limit(2000)), function (snap) {
+        today = snap.docs.map(withId);
+        ready = true;
+        show();
+      }, function (e) { showToast(errText(e)); }));
+      var mine = staffUnsubs;
+      F.getDocs(F.query(orders, F.where("cancelled", "==", false), F.where("stageIndex", "in", [0, 1, 2, 3]), F.limit(100))).then(function (snap) {
+        snap.docs.forEach(function (d) {
+          var ms = tsMs(d.data().createdAt);
+          if (!ms || ms >= from || mine !== staffUnsubs) return;
+          old[d.id] = withId(d);
+          /* eski ochiq zakaz bittadan kuzatiladi: boshqa kuryer yopsa, darhol ko'rinadi */
+          mine.push(F.onSnapshot(F.doc(fs, "orders", d.id), function (x) { if (x.exists()) { old[d.id] = withId(x); show(); } }, function () {}));
+        });
+        show();
+      }, function () {});
+    }
+    setInterval(function () {
+      if (!staff || !fs || (staff.role !== "courier" && staff.role !== "admin") || !staffDay || uzDay(nowMs()) === staffDay) return;
+      watchStaff(true); /* yarim tun: yangi kun boshlandi */
+    }, 20000);
+    /* PRO: bugun va kecha jonli; undan oldingi kunlar o'zgarmaydi — kuniga bir marta o'qilib, telefonda saqlanadi */
+    function watchPro() {
+      var today = uzDay(nowMs()), live = dayStart(today - 1), first = dayStart(today - PRO_WINDOW_DAYS), KEY = "yetkaz_pro_v1", now = [], old = [], c = null;
+      var orders = F.collection(fs, "orders");
+      var show = function () { setStaffOrders(now.concat(old).sort(byTime)); render(); };
+      staffUnsubs.push(F.onSnapshot(F.query(orders, F.where("createdAt", ">=", F.Timestamp.fromMillis(live)), F.orderBy("createdAt", "desc"), F.limit(2000)), function (snap) { now = snap.docs.map(withId); show(); }, function (e) { showToast(errText(e)); }));
+      try { c = JSON.parse(safeGet(KEY) || "null"); } catch (e) {}
+      if (c && c.day === today && Array.isArray(c.list)) { old = c.list; return; }
+      F.getDocs(F.query(orders, F.where("createdAt", ">=", F.Timestamp.fromMillis(first)), F.where("createdAt", "<", F.Timestamp.fromMillis(live)), F.orderBy("createdAt", "desc"), F.limit(3000))).then(function (snap) {
+        old = snap.docs.map(function (d) { var o = withId(d); return { id: o.id, store: o.store, orderNumber: o.orderNumber, grandTotal: o.grandTotal, stageIndex: o.stageIndex, cancelled: !!o.cancelled, createdAt: tsMs(o.createdAt), deliveredAt: tsMs(o.deliveredAt), items: (o.items || []).map(function (it) { return { productId: it.productId, name: it.name, qty: it.qty, price: it.price }; }) }; });
+        if (!(snap.metadata && snap.metadata.fromCache)) safeSet(KEY, JSON.stringify({ day: today, list: old }));
+        show();
+      }, function (e) { showToast(errText(e)); });
+    }
+    function watchStaff(sameDuty) {
+      clearStaffSubs();
+      if (!sameDuty) resetStaffAlerts();
+      /* Sotuvchi zakazlar bilan ishlamaydi — buyurtmalarni yuklamaymiz (o'qishlar tejaladi) */
+      if (staff && staff.role === "seller") { setStaffOrders([]); return; }
+      if (staff && staff.role === "pro") watchPro(); else watchToday();
       if (rulesNew && staff && staff.role !== "seller") {
         staffUnsubs.push(F.onSnapshot(F.doc(fs, "meta", "team"), function (d) {
           var names = d.exists() ? d.data().names : null;
@@ -2203,7 +2340,7 @@
           data.blocked = snap.docs.map(withId);
           render();
         }, function (e) { showToast(errText(e)); }));
-        var aq = F.query(F.collection(fs, "audit"), F.orderBy("at", "desc"), F.limit(60));
+        var aq = F.query(F.collection(fs, "audit"), F.orderBy("at", "desc"), F.limit(15));
         staffUnsubs.push(F.onSnapshot(aq, function (snap) {
           data.audit = snap.docs.map(withId);
           render();
@@ -2215,11 +2352,19 @@
     var productByStore = {};
     var truth = {};
     var cleaned = {};
+    var extra = {};   /* sahifalab yoki bittalab olingan mahsulotlar */
     function publishProducts() {
-      var all = [];
-      for (var k in productByStore) if (Object.prototype.hasOwnProperty.call(productByStore, k)) all = all.concat(productByStore[k]);
+      var seen = {}, all = [], k, i;
+      for (k in productByStore) if (Object.prototype.hasOwnProperty.call(productByStore, k)) for (i = 0; i < productByStore[k].length; i++) {
+        var row = productByStore[k][i];
+        if (seen[row.id]) continue;
+        seen[row.id] = true;
+        if (row.lazy && extra[row.id] && extra[row.id].img !== undefined && !extra[row.id].lazy) row = Object.assign({}, row, { img: extra[row.id].img, lazy: false });
+        all.push(row);
+      }
+      for (k in extra) if (Object.prototype.hasOwnProperty.call(extra, k) && !seen[k] && !data.full[extra[k].store]) all.push(extra[k]);
       var fixed = [];
-      for (var i = 0; i < all.length; i++) {
+      for (i = 0; i < all.length; i++) {
         var p = all[i], t = truth[p.id];
         if (t && t.until > Date.now() && !productSubs[p.store] && !productSubs["*"]) {
           if (!t.real) continue;
@@ -2227,9 +2372,106 @@
         }
         fixed.push(p);
       }
-      all = fixed;
-      all.sort(function (a, b) { return tsMs(b.createdAt) - tsMs(a.createdAt); });
-      data.products = all;
+      fixed.sort(function (a, b) { return tsMs(b.createdAt) - tsMs(a.createdAt); });
+      data.products = fixed;
+    }
+
+    /* ===== Zaxira yo'l: server ishlamasa, Firebase'dan ham faqat 20 tadan o'qiladi ===== */
+    var pages = {};
+    function pageKey(store, cat) { return store + "|" + (cat || "Barchasi"); }
+    function pageOf(store, cat) { var k = pageKey(store, cat); return pages[k] || (pages[k] = { ids: [], last: "", done: false, busy: false, at: 0, failAt: 0 }); }
+    function loadPage(store, cat) {
+      var pg = pageOf(store, cat);
+      if (!fs || pg.busy || pg.done || !isOnline() || Date.now() - pg.failAt < 8000) return;
+      pg.busy = true;
+      var parts = [F.collection(fs, "products"), F.where("store", "==", store)];
+      if (cat && cat !== "Barchasi") parts.push(F.where("category", "==", cat));
+      parts.push(F.orderBy(F.documentId()));
+      if (pg.last) parts.push(F.startAfter(pg.last));
+      parts.push(F.limit(PAGE));
+      F.getDocs(F.query.apply(null, parts)).then(function (snap) {
+        pg.busy = false;
+        if (snap.metadata && snap.metadata.fromCache && snap.docs.length < PAGE) throw new Error("kesh");
+        if (pages[pageKey(store, cat)] !== pg) return;
+        var fresh = snap.docs.map(function (d) { return unpackProduct(withId(d)); });
+        for (var i = 0; i < fresh.length; i++) { extra[fresh[i].id] = fresh[i]; idAt[fresh[i].id] = Date.now(); delete data.gone[fresh[i].id]; }
+        fresh.sort(function (a, b) { return ((Number(b.stock) || 0) > 0) - ((Number(a.stock) || 0) > 0) || tsMs(b.createdAt) - tsMs(a.createdAt); });
+        for (i = 0; i < fresh.length; i++) if (pg.ids.indexOf(fresh[i].id) === -1) pg.ids.push(fresh[i].id);
+        pg.last = snap.docs.length ? snap.docs[snap.docs.length - 1].id : pg.last;
+        pg.done = snap.docs.length < PAGE;
+        pg.at = Date.now();
+        data.ready = true;
+        data.loadedStores[store] = true;
+        if (!bootFailed) data.error = "";
+        publishProducts();
+        render();
+      }).catch(function (e) {
+        pg.busy = false;
+        pg.failAt = Date.now();
+        data.ready = true;
+        if (!pg.ids.length && !data.loadedStores[store]) data.error = errText(e && e.message === "kesh" ? { code: "unavailable" } : e);
+        render();
+        setTimeout(function () { api.syncProducts(); }, 8500);
+      });
+    }
+    /* Zaxirada qidiruv: nom va narxlar (rasmsiz, yengil) bir marta olinadi, shunda hamma mahsulotdan topiladi */
+    var lightAt = {};
+    function loadLight(store) {
+      if (data.full[store] || Date.now() - (lightAt[store] || 0) < 15000 || !isOnline()) return;
+      lightAt[store] = Date.now();
+      var fields = ["name", "store", "category", "price", "oldPrice", "stock", "createdAt"];
+      fetch("https://firestore.googleapis.com/v1/projects/" + FIREBASE_CONFIG.projectId + "/databases/(default)/documents:runQuery?key=" + FIREBASE_CONFIG.apiKey, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "products" }], where: { fieldFilter: { field: { fieldPath: "store" }, op: "EQUAL", value: { stringValue: store } } }, select: { fields: fields.map(function (f) { return { fieldPath: f }; }) } } })
+      }).then(function (x) { if (!x.ok) throw new Error("light"); return x.json(); }).then(function (list) {
+        productByStore[store] = list.filter(function (x) { return x.document; }).map(function (x) {
+          var f = x.document.fields || {}, val = function (k) { var v = f[k] || {}; return v.stringValue !== undefined ? v.stringValue : Number(v.integerValue || v.doubleValue || 0); };
+          return { id: x.document.name.split("/").pop(), store: store, name: String(val("name") || ""), category: String(val("category") || ""), price: Number(val("price")) || 0, oldPrice: Number(val("oldPrice")) || 0, stock: Number(val("stock")) || 0, createdAt: Date.parse((f.createdAt || {}).timestampValue || "") || 0, img: "", prep: 0, lazy: true };
+        });
+        usage.r += productByStore[store].length;
+        data.full[store] = true;
+        publishProducts();
+        render();
+      }).catch(function () { render(); });
+    }
+
+    /* Bittalab kerak bo'lgan mahsulotlar: savat va zakaz ichidagi rasmlar uchun. Butun do'kon yuklanmaydi */
+    var idAt = {}, idWait = {}, idTimer = null;
+    function ensureIds(ids, maxAge) {
+      var add = false;
+      for (var i = 0; i < ids.length; i++) {
+        var id = String(ids[i] || "");
+        if (!/^[A-Za-z0-9_-]{1,60}$/.test(id) || idWait[id]) continue;
+        var p = findProduct(id);
+        if (p && data.fresh[p.store] && !p.lazy) continue;
+        if (idAt[id] && Date.now() - idAt[id] < (maxAge || Infinity)) continue;
+        idWait[id] = true;
+        add = true;
+      }
+      if (add && !idTimer) idTimer = setTimeout(fetchIds, 30);
+    }
+    function fetchIds() {
+      idTimer = null;
+      var ids = Object.keys(idWait), viaServer = useCatalog(), size = viaServer ? 50 : 10;
+      if (!ids.length) return;
+      if (!isOnline() || (!viaServer && !fs)) { idWait = {}; setTimeout(function () { api.syncProducts(); }, 1500); return; }
+      for (var i = 0; i < ids.length; i += size) (function (part) {
+        var got = viaServer
+          ? fetch(serverBase() + "/catalog?ids=" + part.join(","), { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (j) { if (!j || !j.ok) throw new Error("katalog"); return j.p.map(function (x) { return rowToProduct(x, x[11]); }); })
+          : F.getDocs(F.query(F.collection(fs, "products"), F.where(F.documentId(), "in", part))).then(function (snap) { if (snap.metadata && snap.metadata.fromCache) throw new Error("kesh"); return snap.docs.map(function (d) { return unpackProduct(withId(d)); }); });
+        got.then(function (list) {
+          var have = {};
+          list.forEach(function (p) { have[p.id] = true; extra[p.id] = p; delete data.gone[p.id]; });
+          part.forEach(function (id) { delete idWait[id]; idAt[id] = Date.now(); if (!have[id]) { data.gone[id] = true; delete extra[id]; } });
+          data.ready = true;
+          publishProducts();
+          render();
+        }).catch(function () {
+          part.forEach(function (id) { delete idWait[id]; idAt[id] = 0; });
+          if (viaServer && isOnline()) catDownUntil = Date.now() + 300000;
+          setTimeout(function () { api.syncProducts(); }, viaServer ? 50 : 5000);
+        });
+      })(ids.slice(i, i + size));
     }
     function subscribeStore(storeId) {
       if (productSubs[storeId]) return;
@@ -2256,6 +2498,7 @@
         } else {
           productByStore[storeId] = docs;
         }
+        for (var fi = 0; fi < STORES.length; fi++) if (storeId === "*" || storeId === STORES[fi].id) { data.full[STORES[fi].id] = true; data.fresh[STORES[fi].id] = true; }
         data.loadedStores[storeId] = true;
         data.ready = true;
         data.error = "";
@@ -2274,38 +2517,85 @@
     var CAT_MS = 60000, catState = {}, catDownUntil = 0;
     function serverBase() { return String(TELEGRAM.server || "").replace(/\/+$/, ""); }
     function editsProducts() { return !!staff && (staff.role === "seller" || staff.role === "admin"); }
-    function useCatalog() { return !!serverBase() && !editsProducts() && Date.now() >= catDownUntil; }
+    function useCatalog() { return !!serverBase() && Date.now() >= catDownUntil; }
+    /* Sarf hisobi: shu telefon Firebase'dan nechta o'qigan/yozgani serverga aytib turiladi (limit ogohlantirishi uchun) */
+    var usage = { r: 0, w: 0 };
+    function usageQs() { var q = (usage.r ? "&fr=" + usage.r : "") + (usage.w ? "&fw=" + usage.w : ""); return q; }
+    function countUsage() {
+      var snapCount = function (sn) { if (sn.metadata && sn.metadata.fromCache) return 0; return sn.docChanges ? sn.docChanges().length : (sn.docs ? sn.docs.length : 1); };
+      var on = F.onSnapshot, gd = F.getDocs, g1 = F.getDoc, rt = F.runTransaction;
+      F.onSnapshot = function () {
+        var a = Array.prototype.slice.call(arguments), i = typeof a[1] === "function" ? 1 : 2, cb = a[i];
+        a[i] = function (sn) { try { usage.r += snapCount(sn); } catch (e) {} return cb(sn); };
+        return on.apply(null, a);
+      };
+      F.getDocs = function (q) { return gd(q).then(function (sn) { usage.r += Math.max(1, sn.docs.length); return sn; }); };
+      F.getDoc = function (q) { return g1(q).then(function (sn) { usage.r++; return sn; }); };
+      F.runTransaction = function (db, fn, opt) {
+        return rt(db, function (tx) {
+          var w = 0;
+          var wrap = { get: function (x) { usage.r++; return tx.get(x); }, set: function (x, d) { w++; tx.set(x, d); return wrap; }, update: function (x, d) { w++; tx.update(x, d); return wrap; }, delete: function (x) { w++; tx.delete(x); return wrap; } };
+          return Promise.resolve(fn(wrap)).then(function (out) { usage.w += w; usage.r += 4; return out; });
+        }, opt);
+      };
+      ["setDoc", "addDoc", "updateDoc", "deleteDoc"].forEach(function (k) { var f0 = F[k]; F[k] = function (a, b) { usage.w++; usage.r++; return f0(a, b); }; });
+    }
     function catalogPhotos(id, v, n) {
       var out = [];
       for (var i = 0; i < Math.max(1, Math.min(MAX_PHOTOS, Number(n) || 1)); i++) out.push(serverBase() + "/photo/" + id + "?v=" + encodeURIComponent(v) + (i ? "&n=" + i : ""));
       return out.join("|");
     }
-    function loadCatalog(storeId) {
+    function rowToProduct(x, storeId) {
+      return { id: x[0], store: storeId, name: x[1], category: x[2], oldPrice: x[3], price: x[4], stock: x[5], createdAt: x[6],
+        img: x[7] ? catalogPhotos(x[0], x[7], x[8]) : "", prep: Number(x[9]) || 0, low: typeof x[10] === "number" ? x[10] : null };
+    }
+    function applyCfg(j) {
+      if (j.now) clockOff = Math.abs(j.now - Date.now()) > 30000 ? j.now - Date.now() : 0;
+      if (j.s && !storesUnsub) storeCfg = j.s;
+      if (j.n && !rulesNew) { rulesNew = true; if (staff && fs) watchStaff(); }
+    }
+    /* Ro'yxat telefonda ham turadi: do'kon qayta ochilganda kutmasdan chiqadi, keyin server bilan solishtiriladi */
+    function catKey(storeId) { return "yetkaz_cat_v2_" + storeId; }
+    function useRows(storeId, rows, sure) {
+      productByStore[storeId] = rows.map(function (x) { return rowToProduct(x, storeId); });
+      data.loadedStores[storeId] = true;
+      data.full[storeId] = true;
+      if (sure) data.fresh[storeId] = true;
+      data.ready = true;
+      publishProducts();
+    }
+    function loadCatalog(storeId, force) {
       if (productSubs[storeId] || productSubs["*"]) return; /* jonli obuna bor */
-      var st = catState[storeId] || (catState[storeId] = { at: 0, rev: "", busy: false });
-      if (st.busy || Date.now() - st.at < CAT_MS || (st.at && document.hidden) || !isOnline()) return;
+      var st = catState[storeId];
+      if (!st) {
+        st = catState[storeId] = { at: 0, rev: "", busy: false };
+        try {
+          var c = JSON.parse(safeGet(catKey(storeId)) || "null");
+          if (c && c.b === serverBase() && Array.isArray(c.p) && c.p.length) { st.rev = String(c.r); useRows(storeId, c.p, false); setTimeout(render, 0); }
+        } catch (e) {}
+      }
+      if (st.busy) { if (force) st.again = true; return; }
+      if ((!force && Date.now() - st.at < CAT_MS) || (st.at && !force && document.hidden) || !isOnline()) return;
       st.busy = true;
-      var ctl = window.AbortController ? new AbortController() : null;
-      var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
-      fetch(serverBase() + "/catalog?store=" + encodeURIComponent(storeId) + (st.rev ? "&r=" + st.rev : ""), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      var ctl = window.AbortController ? new AbortController() : null, sentR = usage.r, sentW = usage.w;
+      var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+      fetch(serverBase() + "/catalog?store=" + encodeURIComponent(storeId) + (st.rev ? "&r=" + encodeURIComponent(st.rev) : "") + usageQs(), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
         .then(function (res) { return res.json(); })
         .then(function (j) {
           clearTimeout(tm);
           if (!j || !j.ok || (!j.same && !Array.isArray(j.p))) throw new Error("katalog");
           st.busy = false;
-          if (j.now) clockOff = Math.abs(j.now - Date.now()) > 30000 ? j.now - Date.now() : 0;
-          if (editsProducts() || productSubs[storeId] || productSubs["*"]) return;
+          usage.r -= sentR; usage.w -= sentW;
+          applyCfg(j);
+          if (productSubs[storeId] || productSubs["*"]) return;
+          var first = !data.fresh[storeId];
           st.at = Date.now();
-          if (j.same) return;
+          if (st.again) { st.again = false; setTimeout(function () { loadCatalog(storeId, true); }, 0); }
+          if (j.same) { data.fresh[storeId] = true; if (first) { publishProducts(); render(); } return; }
           st.rev = String(j.r || "");
-          productByStore[storeId] = j.p.map(function (x) {
-            return { id: x[0], store: storeId, name: x[1], category: x[2], oldPrice: x[3], price: x[4], stock: x[5], createdAt: x[6],
-              img: x[7] ? catalogPhotos(x[0], x[7], x[8]) : "", prep: Number(x[9]) || 0 };
-          });
-          data.loadedStores[storeId] = true;
-          data.ready = true;
+          useRows(storeId, j.p, true);
+          safeSet(catKey(storeId), JSON.stringify({ b: serverBase(), r: st.rev, p: j.p }));
           if (!bootFailed) data.error = "";
-          publishProducts();
           render();
         }).catch(function () {
           clearTimeout(tm);
@@ -2313,13 +2603,27 @@
           if (!isOnline()) return;
           /* Server javob bermadi: 5 daqiqa Firebase'dan o'qiymiz */
           catDownUntil = Date.now() + 300000;
+          watchStores();
           api.syncProducts();
         });
     }
-    function forgetCatalog() {
-      for (var k in catState) if (Object.prototype.hasOwnProperty.call(catState, k) && !productSubs[k] && !productSubs["*"]) { delete productByStore[k]; delete data.loadedStores[k]; }
-      catState = {};
-      publishProducts();
+    var cfgAt = 0;
+    function loadCfg() {
+      if (Date.now() - cfgAt < 120000 || !isOnline()) return;
+      cfgAt = Date.now();
+      fetch(serverBase() + "/catalog?cfg=1", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (j) { if (j && j.ok && j.s) { applyCfg(j); render(); } else throw new Error("cfg"); }).catch(function () { watchStores(); });
+    }
+    var storesUnsub = null, storesWanted = false;
+    function watchStores() {
+      storesWanted = true;
+      if (storesUnsub || !fs) return;
+      storesUnsub = F.onSnapshot(F.collection(fs, "stores"), function (snap) {
+        var m = {};
+        snap.docs.forEach(function (d) { m[d.id] = d.data(); });
+        storeCfg = m;
+        if (!rulesNew) { rulesNew = true; if (staff) watchStaff(); }
+        render();
+      }, function () { storesUnsub = null; });
     }
     /* Sotuvchi o'zgartirgan mahsulotlar katalogda darhol yangilanadi (tez-tez bosilsa bitta so'rovga yig'iladi) */
     var syncIds = {}, syncTimer = null;
@@ -2327,7 +2631,7 @@
       if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
       var ids = Object.keys(syncIds);
       syncIds = {};
-      for (var i = 0; i < ids.length; i += 30) tgCall("/sync", { ids: ids.slice(i, i + 30) }).catch(function () {});
+      for (var i = 0; i < ids.length; i += 30) tgCall("/sync", { ids: ids.slice(i, i + 30) }).then(function () { for (var s = 0; s < STORES.length; s++) if (catState[STORES[s].id]) loadCatalog(STORES[s].id, true); }, function () {});
     }
     function queueSync(ids) {
       if (!serverBase()) return;
@@ -2335,10 +2639,24 @@
       if (syncTimer) clearTimeout(syncTimer);
       syncTimer = setTimeout(flushSync, 1200);
     }
+    /* Sotuvchi bosgan zahoti ekranda ko'rinsin, server ro'yxati 1-2 soniyada tasdiqlaydi */
+    function patchRow(id, f) {
+      for (var k in productByStore) if (Object.prototype.hasOwnProperty.call(productByStore, k) && !productSubs[k]) {
+        productByStore[k] = productByStore[k].filter(function (p) { return p.id !== id || f; }).map(function (p) { return p.id === id ? Object.assign({}, p, typeof f === "function" ? f(p) : f) : p; });
+      }
+      publishProducts();
+      render();
+    }
     window.addEventListener("pagehide", flushSync);
     setInterval(function () { if (!document.hidden) api.syncProducts(); }, 15000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) api.syncProducts(); });
 
+    /* Nom vaqtga teskari: yangi zakaz ro'yxatda birinchi turadi, "oxirgi 10 ta" uchun alohida indeks kerak emas */
+    function newOrderId() {
+      var abc = "abcdefghijklmnopqrstuvwxyz0123456789", id = "0" + (9999999999999 - Math.round(nowMs()));
+      for (var i = 0; i < 9; i++) id += abc.charAt(Math.floor(Math.random() * 36));
+      return id;
+    }
     function ensureUser() {
       if (auth && auth.currentUser) {
         uid = auth.currentUser.uid;
@@ -2380,7 +2698,7 @@
       addComment: function (o, text) {
         return noNet() || F.setDoc(F.doc(fs, "comments", o.id), { customerUid: uid, orderNumber: o.orderNumber, store: o.store, text: text, at: F.serverTimestamp() });
       },
-      saveStore: function (id, cfg) { return noNet() || F.setDoc(F.doc(fs, "stores", id), cfg); },
+      saveStore: function (id, cfg) { return noNet() || F.setDoc(F.doc(fs, "stores", id), cfg).then(function () { if (serverBase()) tgCall("/sync", { cfg: 1 }).catch(function () {}); }); },
       /* Parolni Worker almashtiradi: admin — jamoa va o'zinikini, PRO — faqat o'zinikini. Buni server ham tekshiradi */
       changePassword: function (target, pw) {
         var self = !!staff && staff.role === target;
@@ -2402,6 +2720,7 @@
       start: function () {
         Promise.all([import(url("app")), import(url("firestore")), import(url("auth"))]).then(function (mods) {
           F = Object.assign({}, mods[0], mods[1], mods[2]);
+          countUsage();
           var app = F.initializeApp(FIREBASE_CONFIG);
           fs = null;
           try {
@@ -2414,13 +2733,7 @@
 
           api.syncProducts();
           api.refresh();
-          F.onSnapshot(F.collection(fs, "stores"), function (snap) {
-            var m = {};
-            snap.docs.forEach(function (d) { m[d.id] = d.data(); });
-            storeCfg = m;
-            if (!rulesNew) { rulesNew = true; if (staff) watchStaff(); }
-            render();
-          }, function () {});
+          if (storesWanted || !useCatalog()) watchStores();
 
           F.onAuthStateChanged(auth, function (user) {
             if (staffDocUnsub) { try { staffDocUnsub(); } catch (e) {} staffDocUnsub = null; }
@@ -2445,7 +2758,7 @@
             }
             uid = user.uid;
             data.mineLoaded = false;
-            watchMine();
+            if (user.isAnonymous) watchMine(); else data.mineLoaded = true;
             flushTgWait();
             if (user.isAnonymous) {
               staff = null;
@@ -2485,7 +2798,7 @@
               }
               loginExpect = "";
               staff = { role: sd.role, store: myStore, label: sd.name || user.email };
-              if (editsProducts()) forgetCatalog(); /* tahrirlash uchun asl ma'lumot Firebase'dan olinadi */
+              watchStores();
               watchStaff();
               if (justLoggedIn) { justLoggedIn = false; api.addAudit("Boshqaruv Markazi ochildi: " + staff.label); }
               if (staff.role === "admin") {
@@ -2504,26 +2817,41 @@
       },
       refresh: function () {},
       syncProducts: function () {
-        var viaCatalog = useCatalog();
+        var viaCatalog = useCatalog(), i;
         if (!fs && !viaCatalog) return;
-        if (productSubs["*"]) return;
-        var need = {};
-        /* Sotuvchi faqat o'z do'konini yuklaydi, admin va kuryer — hammasini */
-        if (staff && staff.role === "seller" && findStore(staff.store)) need[staff.store] = true;
-        else if (staff && staff.role !== "pro") need["*"] = true;
-        if (ui.selectedStore) need[ui.selectedStore] = true;
-        for (var i = 0; i < ui.cart.length; i++) {
-          if (ui.cart[i].store) need[ui.cart[i].store] = true;
-          else need["*"] = true;
-        }
-        if (viaCatalog) {
-          for (var cs = 0; cs < STORES.length; cs++) if (need["*"] || need[STORES[cs].id] || !catState[STORES[cs].id]) loadCatalog(STORES[cs].id);
-          return; /* kirish sahifasidayoq ikkala do'kon ro'yxati oldindan olinadi — do'kon kutmasdan ochiladi */
-        }
-        if (need["*"]) { subscribeStore("*"); return; }
-        var keys = Object.keys(need);
-        if (keys.length === 0 && !data.ready) { data.ready = true; }
-        for (var k = 0; k < keys.length; k++) subscribeStore(keys[k]);
+        var edit = [];
+        if (staff && staff.role === "seller" && findStore(staff.store)) edit = [staff.store];
+        else if (staff && staff.role === "admin" && ui.activeTab === "admin" && ui.adminSub === "seller") edit = STORES.map(function (x) { return x.id; });
+        for (i = 0; i < edit.length; i++) { if (viaCatalog) loadCatalog(edit[i]); else subscribeStore(edit[i]); }
+        /* Mijoz qaysi do'konga kirsa, faqat o'sha yuklanadi */
+        var sel = ui.entered && ui.activeTab === "home" && ui.selectedStore;
+        if (sel && viaCatalog) loadCatalog(sel);
+        else if (sel && !data.full[sel]) {
+          var cat = isFeed(sel) ? "Barchasi" : ui.category;
+          if (!pageOf(sel, cat).ids.length) loadPage(sel, cat);
+          if (String(ui.searchQuery || "").trim()) loadLight(sel);
+        } else if (!sel) data.ready = true;
+        if (viaCatalog && !staff && !sel) loadCfg();
+        /* Savatdagilar bittalab tekshiriladi (savat ochiq bo'lsa, har daqiqada) */
+        if (ui.cart.length) ensureIds(ui.cart.map(function (c) { return c.productId; }), ui.activeTab === "cart" ? CAT_MS : Infinity);
+        if (ui.activeTab === "track" && uid && (!staff)) loadHist();
+      },
+      wantIds: function (ids) { ensureIds(ids); },
+      moreMine: function () { loadHist(true); },
+      watchNew: function (ids) { for (var i = 0; i < ids.length; i++) watchOne(ids[i]); },
+      /* Mijoz ekrani uchun ro'yxat: null — to'liq ro'yxat bor, aks holda shu paytgacha ochilgan sahifalar */
+      paged: function (store, cat) { return data.full[store] ? null : pageOf(store, cat); },
+      nextPage: function (store, cat) { if (!useCatalog()) loadPage(store, cat); },
+      reopen: function (store) {
+        if (data.full[store]) { if (!useCatalog() && !data.fresh[store] && Date.now() - (lightAt[store] || 0) > 300000) { delete data.full[store]; delete productByStore[store]; } else return; }
+        for (var k in pages) if (k.indexOf(store + "|") === 0 && pages[k].at && Date.now() - pages[k].at > 300000) delete pages[k];
+      },
+      /* Tahrirlash uchun asl yozuv (rasmi bilan) Firebase'dan olinadi */
+      getProduct: function (id) {
+        return noNet() || F.getDoc(F.doc(fs, "products", id)).then(function (d) {
+          if (!d.exists()) throw new Error("Bu mahsulot o‘chirilgan.");
+          return unpackProduct(withId(d));
+        });
       },
       login: function (email, pw) {
         if (!auth) return Promise.reject(new Error("Server hali yuklanmadi."));
@@ -2563,7 +2891,7 @@
           var limitRef = F.doc(fs, "limits", uid);
           var keys = Object.keys(byStore);
           var orderRefs = {};
-          for (var kk = 0; kk < keys.length; kk++) orderRefs[keys[kk]] = F.doc(F.collection(fs, "orders"));
+          for (var kk = 0; kk < keys.length; kk++) orderRefs[keys[kk]] = F.doc(fs, "orders", newOrderId());
           var prodRefs = {};
           var reads = [tx.get(counterRef)];
           var readIds = [];
@@ -2640,7 +2968,7 @@
           return created;
         }).catch(function (e) {
           if (e && e.staleId) {
-            if (serverBase()) { truth[e.staleId] = { until: Date.now() + 300000, real: e.real }; publishProducts(); }
+            truth[e.staleId] = { until: Date.now() + 300000, real: e.real }; if (!e.real) data.gone[e.staleId] = true; publishProducts();
             throw e;
           }
           if (e && e.code && String(e.code).indexOf("permission-denied") !== -1) {
@@ -2671,17 +2999,17 @@
           fields.revenue = F.deleteField();
           if (p.keepStock) delete fields.stock;
           if (serverBase() && String(p.img || "").indexOf(serverBase() + "/photo/") === 0) delete fields.img;
-          return dual(function (modern) { return F.updateDoc(F.doc(fs, "products", p.id), modern ? fields : legacy(fields)); }).then(function () { queueSync([p.id]); });
+          return dual(function (modern) { return F.updateDoc(F.doc(fs, "products", p.id), modern ? fields : legacy(fields)); }).then(function () { patchRow(p.id, { name: p.name, category: p.category, oldPrice: p.oldPrice, price: p.price, prep: p.prep, low: p.low, stock: p.keepStock ? (findProduct(p.id) || p).stock : p.stock }); queueSync([p.id]); });
         }
         fields.createdAt = F.serverTimestamp();
         return dual(function (modern) { return F.addDoc(F.collection(fs, "products"), modern ? fields : legacy(fields)); }).then(function (ref) { queueSync([ref && ref.id]); });
       },
       deleteProduct: function (id) {
-        return noNet() || F.deleteDoc(F.doc(fs, "products", id)).then(function () { queueSync([id]); });
+        return noNet() || F.deleteDoc(F.doc(fs, "products", id)).then(function () { patchRow(id, null); queueSync([id]); });
       },
       /* Serverdagi songa qo'shamiz/ayiramiz: shu lahzadagi sotuv ustidan yozib yuborilmaydi */
       changeStock: function (id, delta) {
-        return noNet() || dual(function (modern) { return F.updateDoc(F.doc(fs, "products", id), modern ? { stock: F.increment(delta), soldCount: F.deleteField(), revenue: F.deleteField() } : { stock: F.increment(delta) }); }).then(function () { queueSync([id]); });
+        return noNet() || dual(function (modern) { return F.updateDoc(F.doc(fs, "products", id), modern ? { stock: F.increment(delta), soldCount: F.deleteField(), revenue: F.deleteField() } : { stock: F.increment(delta) }); }).then(function () { patchRow(id, function (x) { return { stock: Math.max(0, (Number(x.stock) || 0) + delta) }; }); queueSync([id]); });
       },
       setStage: function (id, idx, who) {
         /* Ikki xodim bir vaqtda bossa ham status orqaga qaytmasligi uchun */
@@ -2791,11 +3119,10 @@
     for (var i = ui.cart.length - 1; i >= 0; i--) {
       var ce = ui.cart[i];
       if (!ce.store) { var fp = findProduct(ce.productId); if (fp) ce.store = fp.store; }
-      /* Faqat shu do'kon mahsulotlari yuklangan bo'lsa tekshiramiz */
-      var loaded = ce.store ? !!data.loadedStores[ce.store] : !!data.loadedStores["*"];
-      if (!loaded) continue;
+      /* Savatdan faqat server "bu mahsulot yo'q" deganda olinadi. Hali yuklanmagan yoki internet yo'q — tegmaymiz */
       var cp = findProduct(ce.productId);
-      if (!cp) { ui.cart.splice(i, 1); continue; }
+      if (!cp) { if (data.gone[ce.productId] || (ce.store && data.fresh[ce.store])) ui.cart.splice(i, 1); continue; }
+      if (cp.lazy || (data.full[cp.store] && !data.fresh[cp.store])) continue;
       /* Ombor kamaygan bo'lsa savatni moslaymiz */
       var left = Math.max(0, Number(cp.stock) || 0);
       if (left === 0) {
@@ -3040,7 +3367,7 @@
   var ringTimer = null;
   function syncRing() {
     var wait = false;
-    if (staff && staff.role === "courier") for (var i = 0; i < data.orders.length && !wait; i++) wait = !data.orders[i].cancelled && (Number(data.orders[i].stageIndex) || 0) === 0;
+    if (staff && staff.role === "courier") for (var i = 0; i < data.orders.length && !wait; i++) wait = !data.orders[i].cancelled && (Number(data.orders[i].stageIndex) || 0) === 0 && (tsMs(data.orders[i].createdAt) || Infinity) >= Date.now() - LEFT_HOURS * 3600000;
     if (wait && !ringTimer) {
       playChimeOnce();
       flashTitle();
@@ -3093,6 +3420,7 @@
     return '<span class="wait-badge' + cls + '">&#9201; ' + txt + '</span>';
   }
 
+  var wantProducts = [];
   function renderOrderVisualItems(itemsList) {
     if (!Array.isArray(itemsList) || itemsList.length === 0) return "";
     var html = '<div class="courier-items-box">';
@@ -3100,6 +3428,7 @@
     for (var i = 0; i < itemsList.length; i++) {
       var it = itemsList[i];
       var liveProd = findProduct(it.productId);
+      if ((!liveProd || liveProd.lazy) && !data.gone[it.productId]) wantProducts.push(it.productId);
       var rawImg = liveProd ? imgUrl(photosOf(liveProd.img)[0]) : "";
       var fallbackImg = buildProductFallbackSvg(it.name, it.category);
       var thumbUrl = rawImg || fallbackImg;
@@ -3195,7 +3524,7 @@
     var btn = function (act, cls, sign, label) { return '<button type="button"' + cls + ' data-action="' + act + '" data-pid="' + pid + '" aria-label="' + escapeHtml(item.name) + ': ' + label + '">' + sign + '</button>'; };
     var ctl = stockNum <= 0 ? '<span class="feed-out">Tugagan</span>'
       : '<div class="feed-ctl">' + (inCart > 0 ? btn("cart-dec", ' class="minus"', "&minus;", "kamaytirish") + '<b>' + inCart + '</b>' : '') + btn("cart-inc", "", "+", "savatga qo‘shish") + '</div>';
-    return '<article class="feed-item' + (stockNum <= 0 ? ' out' : '') + '">' +
+    return '<article class="feed-item' + (stockNum <= 0 ? ' out' : '') + '" data-card="' + pid + '">' +
       '<div class="feed-photo">' + photoHtml(item, buildProductFallbackSvg(item.name, item.category)) + (item.prep ? '<span class="feed-prep">&#9201; ' + Number(item.prep) + ' daqiqada tayyor</span>' : '') + ctl + '</div>' +
       '<div class="feed-line"><h4 class="feed-name">' + escapeHtml(item.name) + '</h4><span class="feed-price">' + formatSom(item.price) + '</span></div>' +
       '<div class="feed-sub"><span>Qoldiq: ' + stockNum + ' ta</span>' + (Number(item.oldPrice) > Number(item.price) ? '<s>' + formatSom(item.oldPrice) + '</s>' : '') + '</div>' +
@@ -3205,29 +3534,17 @@
   function renderStoreCatalog() {
     var storeKey = ui.selectedStore;
     var feed = (findStore(storeKey) || {}).view === "feed";
-    var category = feed ? "Barchasi" : ui.category;
-    var list = [];
-    for (var i = 0; i < data.products.length; i++) {
-      var p = data.products[i];
-      if (p.store !== storeKey) continue;
-      if (category !== "Barchasi" && p.category !== category) continue;
-      if (ui.searchQuery && ui.searchQuery.trim()) {
-        var qLow = ui.searchQuery.trim().toLowerCase();
-        if (String(p.name || "").toLowerCase().indexOf(qLow) === -1 && (feed || String(p.category || "").toLowerCase().indexOf(qLow) === -1)) continue;
-      }
-      list.push(p);
-    }
-    /* Bor mahsulotlar tepada, tugaganlar pastda (tartib saqlanadi) */
-    var avail = [], soldOut = [];
-    for (var li = 0; li < list.length; li++) ((Number(list[li].stock) || 0) > 0 ? avail : soldOut).push(list[li]);
-    list = avail.concat(soldOut);
+    var category = feed ? "Barchasi" : ui.category, query = String(ui.searchQuery || "").trim().toLowerCase();
+    var pg = backend.paged ? backend.paged(storeKey, category) : null;
+    syncView(storeKey, category, query, feed, pg);
+    var searching = !!pg && !!query; /* zaxira yo'l: hamma nomlar hali kelmagan */
 
-    var catHas = {}, catLoaded = !!(data.loadedStores[storeKey] || data.loadedStores["*"]);
+        var catHas = {}, catLoaded = !!(data.loadedStores[storeKey] || data.loadedStores["*"]);
     for (var ch = 0; ch < data.products.length; ch++) if (data.products[ch].store === storeKey) { catHas["Barchasi"] = true; catHas[data.products[ch].category] = true; }
     var catHtml = "";
     for (var c = 0; c < CATEGORIES.length; c++) {
       var cat = CATEGORIES[c];
-      catHtml += '<button type="button" class="cat-tile' + (ui.category === cat ? " active" : "") + (catLoaded && !catHas[cat] ? " empty" : "") + '" aria-pressed="' + (ui.category === cat) + '" data-action="set-category" data-cat="' + escapeHtml(cat) + '"><span aria-hidden="true">' + (CATEGORY_ICONS[cat] || "\uD83D\uDCE6") + '</span>' + escapeHtml(CATEGORY_SHORT[cat] || cat) + '</button>';
+      catHtml += '<button type="button" class="cat-tile' + (ui.category === cat ? " active" : "") + (catLoaded && (!pg || backend.paged(storeKey, "Barchasi").done) && !catHas[cat] ? " empty" : "") + '" aria-pressed="' + (ui.category === cat) + '" data-action="set-category" data-cat="' + escapeHtml(cat) + '"><span aria-hidden="true">' + (CATEGORY_ICONS[cat] || "\uD83D\uDCE6") + '</span>' + escapeHtml(CATEGORY_SHORT[cat] || cat) + '</button>';
     }
 
     var prodsHtml = "";
@@ -3235,25 +3552,43 @@
       prodsHtml = '<div class="card" style="text-align:center; padding:24px 16px;"><p class="muted-note">Mahsulotlarni yuklab bo‘lmadi. Internetni tekshirib, sahifani yangilang.</p></div>';
     } else if (!data.ready || (!data.loadedStores[storeKey] && !data.loadedStores["*"])) {
       prodsHtml = '<div class="card" style="text-align:center; padding:24px 16px;"><p class="muted-note">Mahsulotlar yuklanmoqda&hellip;</p></div>';
-    } else if (list.length === 0) {
+    } else if (view.ids.length === 0 && pg && (searching || !pg.done)) {
+      prodsHtml = '<div class="card" style="text-align:center; padding:24px 16px;"><p class="muted-note">' + (searching ? 'Qidirilmoqda' : 'Mahsulotlar yuklanmoqda') + '&hellip;</p></div>';
+    } else if (view.ids.length === 0) {
       prodsHtml =
         '<div class="card" style="text-align:center; padding:24px 16px;">' +
           (String(ui.searchQuery || "").trim() || category !== "Barchasi"
             ? '<div style="font-size:16px; font-weight:900; margin-bottom:6px;">Mahsulot topilmadi</div><p class="muted-note">' + (feed ? 'Boshqa so‘z yozib ko‘ring.' : 'Boshqa so‘z yozing yoki «Barchasi» bo‘limini tanlang.') + '</p>'
             : '<div style="font-size:16px; font-weight:900; margin-bottom:6px;">Hozircha mahsulot qo‘shilmagan</div><p class="muted-note">Sotuvchi mahsulot qo‘shishi bilan bu yerda ko‘rinadi.</p>') +
         '</div>';
-    } else if (feed) {
-      prodsHtml = '<div class="feed">' + list.map(renderFeedItem).join("") + '</div>';
     } else {
-      prodsHtml = '<div class="prod-grid">';
-      var shown = Math.min(list.length, catalogLimit);
-      for (var j = 0; j < shown; j++) {
-        var item = list[j];
+      prodsHtml = '<div id="cat-list"></div><div class="cat-end" id="cat-end"></div>'; /* ichini fillCatalog() to'ldiradi */
+    }
+
+    return (
+      '<div>' +
+        '<div class="card" style="background:var(--green-50); border-color:var(--green-100);">' +
+          '<div class="section-title" style="margin-bottom:4px;">' +
+            '<span>' + escapeHtml(storeNumbered(storeKey)) + '</span>' +
+            '<span class="badge-active">0 so‘m yetkazish</span>' +
+          '</div>' +
+          '<p class="muted-note">' + (feed ? 'Taom tayyor bo‘lgach, 5&ndash;10 daqiqada yetkazib beramiz.' : 'Universitet hududiga 5&ndash;10 daqiqada yetkazib beramiz.') + '</p>' +
+          (storePhone(storeKey) ? '<a class="store-tel" href="' + telHref(storePhone(storeKey)) + '">&#128222; ' + escapeHtml(storePhone(storeKey)) + '</a>' : '') +
+        '</div>' +
+        '<div style="margin-bottom:10px;">' +
+          '<input type="search" class="text-input" placeholder="Mahsulot nomini qidiring..." value="' + escapeHtml(ui.searchQuery || "") + '" data-bind="searchQuery" />' +
+        '</div>' +
+        (feed ? '' : '<div class="cat-grid">' + catHtml + '</div>') +
+        prodsHtml +
+      '</div>'
+    );
+  }
+
+  function renderGridItem(item) {
         var inCart = getCartQty(item.id);
         var stockNum = Math.max(0, Number(item.stock) || 0);
         var fallbackSrc = buildProductFallbackSvg(item.name, item.category);
-        prodsHtml +=
-          '<div class="prod-card">' +
+        return '<div class="prod-card" data-card="' + escapeHtml(item.id) + '">' +
             photoHtml(item, fallbackSrc) +
             '<div class="prod-body">' +
               '<div>' +
@@ -3275,31 +3610,183 @@
                   : '<button type="button" class="add-btn" data-action="cart-inc" data-pid="' + escapeHtml(item.id) + '">+ Savatga</button>')) +
             '</div>' +
           '</div>';
+  }
+
+  /* ===== Mahsulotlar oynasi: 20 tadan bo'lak. Ekrandan uzoqdagi bo'lak o'chiriladi (balandligi qoladi), yaqinlashsa qayta chiziladi ===== */
+  var views = {}, view = null;
+  function syncView(store, cat, query, feed, pg) {
+    var key = cat + "|" + query + "|" + (pg ? "p" : "f"), v = views[store], i, p, list = [];
+    if (pg && !query) list = pg.ids.filter(function (id) { return !!findProduct(id); });
+    else {
+      var rows = [];
+      for (i = 0; i < data.products.length; i++) {
+        p = data.products[i];
+        if (p.store !== store || (cat !== "Barchasi" && p.category !== cat)) continue;
+        if (query && String(p.name || "").toLowerCase().indexOf(query) === -1 && (feed || String(p.category || "").toLowerCase().indexOf(query) === -1)) continue;
+        rows.push(p);
       }
-      prodsHtml += '</div>';
-      if (list.length > shown) {
-        prodsHtml += '<button type="button" class="secondary-btn more-btn" data-action="show-more">Yana ko‘rsatish (' + (list.length - shown) + ' ta qoldi)</button>';
+      /* Bor mahsulotlar tepada, tugaganlar pastda */
+      for (i = 0; i < rows.length; i++) if ((Number(rows[i].stock) || 0) > 0) list.push(rows[i].id);
+      for (i = 0; i < rows.length; i++) if ((Number(rows[i].stock) || 0) <= 0) list.push(rows[i].id);
+    }
+    if (!v || v.key !== key) v = views[store] = { key: key, store: store, cat: cat, feed: feed, ids: list, n: 1, nodes: [], w: 0, at: null };
+    else if (view === v && !v.at && pageY() > 300 || v.at) {
+      /* Mijoz pastda turibdi: tartib o'zgarmaydi (ekran sakramaydi), yangilari oxiriga qo'shiladi */
+      var now = {}, had = {}, kept = [];
+      for (i = 0; i < list.length; i++) now[list[i]] = true;
+      for (i = 0; i < v.ids.length; i++) if (now[v.ids[i]] && !had[v.ids[i]]) { had[v.ids[i]] = true; kept.push(v.ids[i]); }
+      for (i = 0; i < list.length; i++) if (!had[list[i]]) kept.push(list[i]);
+      v.ids = kept;
+    } else v.ids = list;
+    v.pg = pg;
+    view = v;
+  }
+  function pageY() { var m = document.getElementById("main-scroll"); return Math.max(window.pageYOffset || 0, m ? m.scrollTop : 0); }
+  function scrollByY(d) {
+    if (Math.abs(d) < 1) return;
+    var m = document.getElementById("main-scroll"), y = window.pageYOffset || 0;
+    window.scrollTo(0, y + d);
+    var left = d - ((window.pageYOffset || 0) - y);
+    if (m && Math.abs(left) >= 1) m.scrollTop += left;
+  }
+  function scrollTop0() { try { var m = document.getElementById("main-scroll"); if (m) m.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {} }
+  /* Ekrandagi birinchi mahsulot va uning joyi: qayta chizilganda aynan shu joyga qaytariladi */
+  function takeAnchor() {
+    var el = document.getElementById("cat-list");
+    if (!el || !view) return null;
+    if (el.getBoundingClientRect().top > 0) return { y: pageY() };
+    for (var i = 0; i < view.nodes.length; i++) {
+      var nd = view.nodes[i];
+      if (!nd._open || nd.parentNode !== el || nd.getBoundingClientRect().bottom <= 0) continue;
+      for (var c = nd.firstChild; c; c = c.nextSibling) { var b = c.getBoundingClientRect(); if (b.bottom > 1) return { id: c.getAttribute("data-card"), top: b.top, i: i }; }
+    }
+    return { y: pageY() };
+  }
+  function putAnchor(a) {
+    if (!a) return;
+    if (a.id) {
+      var at = view.ids.indexOf(a.id);
+      if (at !== -1) {
+        var ci = Math.floor(at / PAGE);
+        while (view.nodes.length <= ci) addChunk();
+        openChunk(ci);
+        var el = view.nodes[ci].childNodes[at % PAGE];
+        if (el) { scrollByY(el.getBoundingClientRect().top - a.top); return; }
       }
     }
-
-    return (
-      '<div>' +
-        '<div class="card" style="background:var(--green-50); border-color:var(--green-100);">' +
-          '<div class="section-title" style="margin-bottom:4px;">' +
-            '<span>' + escapeHtml(storeNumbered(storeKey)) + '</span>' +
-            '<span class="badge-active">0 so‘m yetkazish</span>' +
-          '</div>' +
-          '<p class="muted-note">' + (feed ? 'Taom tayyor bo‘lgach, 5&ndash;10 daqiqada yetkazib beramiz.' : 'Universitet hududiga 5&ndash;10 daqiqada yetkazib beramiz.') + '</p>' +
-          (storePhone(storeKey) ? '<a class="store-tel" href="' + telHref(storePhone(storeKey)) + '">&#128222; ' + escapeHtml(storePhone(storeKey)) + '</a>' : '') +
-        '</div>' +
-        '<div style="margin-bottom:10px;">' +
-          '<input type="search" class="text-input" placeholder="Mahsulot nomini qidiring..." value="' + escapeHtml(ui.searchQuery || "") + '" data-bind="searchQuery" />' +
-        '</div>' +
-        (feed ? '' : '<div class="cat-grid">' + catHtml + '</div>') +
-        prodsHtml +
-      '</div>'
-    );
+    if (typeof a.y === "number") scrollByY(a.y - pageY());
   }
+  function chunkIds(i) { return view.ids.slice(i * PAGE, i * PAGE + PAGE); }
+  function cardHtml(id) { var p = findProduct(id); return p ? (view.feed ? renderFeedItem(p) : renderGridItem(p)) : '<div data-card="' + escapeHtml(id) + '"></div>'; }
+  function addChunk() {
+    var nd = document.createElement("div");
+    nd.className = "cat-chunk " + (view.feed ? "feed" : "prod-grid");
+    nd._open = false;
+    nd._html = [];
+    var i = view.nodes.push(nd) - 1;
+    view.n = view.nodes.length;
+    var el = document.getElementById("cat-list");
+    if (el) el.appendChild(nd);
+    openChunk(i);
+  }
+  /* Faqat o'zgargan kartochka almashtiriladi: rasm qayta yuklanmaydi, ekran miltillamaydi */
+  function openChunk(i) {
+    var nd = view.nodes[i], ids = chunkIds(i), html = ids.map(cardHtml), k;
+    if (nd._open && nd._html.length === html.length) {
+      for (k = 0; k < html.length; k++) if (nd._html[k] !== html[k]) {
+        var old = nd.childNodes[k], box = document.createElement("div");
+        box.innerHTML = html[k];
+        var fresh = box.firstChild, a = old.querySelector(".prod-img"), b = fresh.querySelector(".prod-img");
+        if (a && b && a._near && a._near === b.getAttribute("data-near") && old.querySelectorAll(".prod-img").length === 1 && fresh.querySelectorAll(".prod-img").length === 1) b.parentNode.replaceChild(a, b);
+        nd.replaceChild(fresh, old);
+      }
+    } else {
+      nd.innerHTML = html.join("");
+      nd.className = "cat-chunk " + (view.feed ? "feed" : "prod-grid");
+      nd.style.height = "";
+      nd._open = true;
+    }
+    nd._html = html;
+  }
+  function shutChunk(i, h) {
+    var nd = view.nodes[i];
+    nd.innerHTML = "";
+    nd._html = [];
+    nd._open = false;
+    nd.className = "cat-chunk shut";
+    nd.style.height = h + "px";
+  }
+  /* render() dan keyin: oldingi bo'laklar joyiga qaytadi */
+  function fillCatalog(anchor) {
+    var el = document.getElementById("cat-list");
+    if (!el || !view) return;
+    var need = Math.max(1, Math.ceil(view.ids.length / PAGE)), i;
+    if (view.nodes.length > need) view.nodes.length = need;
+    if (view.w && view.w !== window.innerWidth) { for (i = 0; i < view.nodes.length; i++) if (!view.nodes[i]._open) { view.nodes[i]._html = []; el.appendChild(view.nodes[i]); openChunk(i); } }
+    view.w = window.innerWidth;
+    for (i = 0; i < view.nodes.length; i++) { el.appendChild(view.nodes[i]); if (view.nodes[i]._open) openChunk(i); }
+    if (!view.nodes.length) addChunk();
+    putAnchor(anchor);
+    tick();
+  }
+  var tickWait = false, photoTimer = null;
+  function askTick() {
+    if (tickWait) return;
+    tickWait = true;
+    var go = function () { if (!tickWait) return; tickWait = false; tick(); };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(go);
+    setTimeout(go, 120);
+  }
+  function tick() {
+    var el = document.getElementById("cat-list");
+    if (!el || !view || !view.nodes.length) return;
+    var vh = window.innerHeight || 700, far = Math.max(1200, vh * 2), i, b;
+    /* Keyingi 20 tasi mijoz yetib bormasidan oldin ochiladi */
+    for (var guard = 0; guard < 40; guard++) {
+      b = view.nodes[view.nodes.length - 1].getBoundingClientRect();
+      if (b.bottom > vh + far || view.nodes.length * PAGE >= view.ids.length) break;
+      addChunk();
+    }
+    for (i = 0; i < view.nodes.length; i++) {
+      var nd = view.nodes[i];
+      if (nd.parentNode !== el) continue;
+      b = nd.getBoundingClientRect();
+      var near = b.bottom > -far && b.top < vh + far;
+      if (near && !nd._open) {
+        openChunk(i);
+        var h2 = nd.getBoundingClientRect().height;
+        if (b.bottom <= 0 && Math.abs(h2 - b.height) >= 1) scrollByY(h2 - b.height); /* tepadagi bo'lak bo'yi o'zgarsa ham ekran joyida */
+      } else if (!near && nd._open && (b.bottom < -far * 1.4 || b.top > vh + far * 1.4)) shutChunk(i, b.height);
+    }
+    var end = document.getElementById("cat-end"), pg = view.pg, last = view.nodes[view.nodes.length - 1].getBoundingClientRect();
+    if (pg && !pg.done && view.key.split("|")[1] === "" && view.ids.length - view.nodes.length * PAGE < PAGE && last.bottom < vh + far * 2) backend.nextPage(view.store, view.cat);
+    if (end) { var msg = pg && !pg.done && last.bottom < vh + 200 ? '<p class="muted-note" style="padding:14px 0;">' + (isOnline() ? 'Mahsulotlar yuklanmoqda&hellip;' : 'Internet yo‘q. Ulanganda davomi ochiladi.') + '</p>' : ''; if (end._m !== msg) { end.innerHTML = msg; end._m = msg; } }
+    if (!photoTimer) photoTimer = setTimeout(nearPhotos, 60);
+  }
+  /* Rasm faqat ekranga yaqinlashganda yuklanadi. Tez surib o'tib ketilganlari yuklanmaydi */
+  function nearPhotos() {
+    photoTimer = null;
+    if (!view || !document.getElementById("cat-list")) return;
+    var vh = window.innerHeight || 700, lazy = [];
+    for (var i = 0; i < view.nodes.length; i++) {
+      if (!view.nodes[i]._open || !view.nodes[i].parentNode) continue;
+      var nb = view.nodes[i].getBoundingClientRect();
+      if (nb.bottom < -500 || nb.top > vh + 700) continue;
+      var im = view.nodes[i].querySelectorAll("img[data-near], img[data-lazy]");
+      for (var k = 0; k < im.length; k++) {
+        var b = im[k].getBoundingClientRect();
+        if (b.bottom < -500 || b.top > vh + 700) continue;
+        if (im[k].getAttribute("data-near")) { im[k]._near = im[k].getAttribute("data-near"); im[k].src = im[k]._near; im[k].removeAttribute("data-near"); }
+        else { lazy.push(im[k].getAttribute("data-lazy")); im[k].removeAttribute("data-lazy"); }
+      }
+    }
+    if (lazy.length && backend.wantIds) backend.wantIds(lazy);
+  }
+  window.addEventListener("scroll", askTick, { passive: true });
+  document.addEventListener("scroll", function (e) { if (e.target && e.target.id === "main-scroll") askTick(); }, { passive: true, capture: true });
+  var resizeTimer = null;
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (view && document.getElementById("cat-list") && view.w !== window.innerWidth) render(); else askTick(); }, 150); });
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
 
   function renderCartTab() {
     var subtotal = getCartSubtotal();
@@ -3398,15 +3885,31 @@
     );
   }
 
+  var histShown = HIST;
+  function renderHistory(active) {
+    var on = {}, all = [], rows = "", i, k;
+    for (i = 0; i < active.length; i++) on[active[i].id] = true;
+    if (CLOUD) for (k in data.myOrders) if (Object.prototype.hasOwnProperty.call(data.myOrders, k) && !on[k]) all.push(data.myOrders[k]);
+    if (!all.length) return "";
+    all = sortedByTime(all);
+    var room = Math.max(0, histShown - active.length), list = all.slice(0, room), today = uzDay(nowMs());
+    for (i = 0; i < list.length; i++) {
+      var o = list[i], ms = tsMs(o.createdAt), st = Math.max(0, Math.min(STAGES.length - 1, Number(o.stageIndex) || 0));
+      rows += '<div class="hist-row"><span><b>' + escapeHtml(o.storeLabel) + '</b><small>' + uzDayLabel(uzDay(ms), today) + ', ' + hhmm(ms) + ' &bull; ' + escapeHtml((o.items || []).map(function (it) { return it.name + " × " + it.qty; }).join(", ").slice(0, 90)) + '</small></span><span><b>' + formatSom(o.grandTotal) + '</b><small>' + (o.cancelled ? 'Bekor qilindi' : escapeHtml(STAGES[st])) + '</small></span></div>';
+    }
+    return '<div class="card" id="my-history"><h4 class="section-title">Oldingi zakazlar</h4>' + rows +
+      (all.length > room || ui.hist.more ? '<button type="button" class="secondary-btn more-btn" data-action="hist-more">Yana ko‘rsatish</button>' : '') + '</div>';
+  }
+
   function renderTrackTab() {
     var mine = myOrdersList();
     if (mine.length === 0) {
       return (
-        '<div class="card" style="text-align:center; padding:24px 16px;">' +
+        '<div><div class="card" style="text-align:center; padding:24px 16px;">' +
           '<h3 style="margin:0 0 6px;">' + (ui.myOrderIds.length && !data.mineLoaded ? "Yuklanmoqda&hellip;" : "Faol buyurtmalar yo‘q") + '</h3>' +
           '<p class="muted-note">Buyurtma berishingiz bilanoq jonli kuzatish oynasi shu yerda ishlaydi.</p>' +
           '<button type="button" class="primary-btn" data-action="go-stores">Do‘konlarga o‘tish</button>' +
-        '</div>'
+        '</div>' + renderHistory(mine) + '</div>'
       );
     }
 
@@ -3482,6 +3985,7 @@
           ratingHtml +
           (CLOUD && rulesNew ? renderCommentBox(activeOrder) : '') +
         '</div>' +
+        renderHistory(mine) +
       '</div>'
     );
   }
@@ -3943,11 +4447,11 @@
       '<p class="muted-note" style="margin-top:8px;">So‘mda. Faqat «Yetkazildi» bosilgan zakazlar.</p></div>';
   }
   /* Admin: faqat bugungi kun (Toshkent vaqti, 00:00 da o'zi noldan boshlanadi) */
-  var LEFT_HOURS = 12;          // kechadan qolgan, hali yetkazilmagan zakaz shuncha soat ko'rinib turadi
+  var LEFT_HOURS = 12;          // shundan eski ochiq zakaz ko'rinadi, lekin ovoz chalmaydi
   function isTodayMs(ms) { return !ms || uzDay(ms) >= uzDay(nowMs()); }
   function adminOrderShown(o) {
     var ms = tsMs(o.createdAt);
-    return isTodayMs(ms) || (!o.cancelled && (Number(o.stageIndex) || 0) < 4 && ms >= nowMs() - LEFT_HOURS * 3600000);
+    return isTodayMs(ms) || (!o.cancelled && (Number(o.stageIndex) || 0) < 4);
   }
   function renderTodayRevenue() {
     var now = new Date(nowMs() + WORK_HOURS.utcOffset * 3600000), today = uzDay(nowMs()), rev = 0, n = 0, st = {}, rows = '';
@@ -4052,7 +4556,7 @@
   }
 
   function renderAdminPanel() {
-    var recent = data.orders.filter(adminOrderShown);
+    var recent = data.orders.filter(adminOrderShown).sort(function (a, b) { return (isTodayMs(tsMs(a.createdAt)) ? 1 : 0) - (isTodayMs(tsMs(b.createdAt)) ? 1 : 0); });
     var perStore = {}, activeOrders = 0;
     for (var j = 0; j < recent.length; j++) {
       if (recent[j].cancelled || !isTodayMs(tsMs(recent[j].createdAt))) continue;
@@ -4088,7 +4592,7 @@
             '</div>' +
             (!a.cancelled && a.stageIndex >= 1 && acceptorOf(a) ? '<div class="accepted-by">&#128100; Qabul qildi: <b>' + escapeHtml(acceptorOf(a)) + '</b></div>' : '') +
             '<div style="font-size:12.5px; margin-bottom:2px;"><strong>Mijoz:</strong> ' + escapeHtml(a.customerName) + ' &bull; <a href="' + telHref(a.customerPhone) + '" style="display:inline-block; padding:8px 0; color:var(--green-700); font-weight:800;">' + escapeHtml(a.customerPhone) + '</a> ' + (isBlocked(a.customerPhone) ? '<span class="low-badge">Bloklangan</span>' : '<button type="button" class="hdr-btn" style="padding:9px 11px; font-size:12px;" data-action="block-pick" data-phone="' + escapeHtml(a.customerPhone) + '">Bloklash</button>') + '</div>' +
-            '<div style="font-size:12px; color:var(--muted); margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(a.addressText) + ' &bull; ' + (isTodayMs(tsMs(a.createdAt)) ? '' : 'Kecha ') + hhmm(tsMs(a.createdAt)) + (a.rating ? ' &bull; Baho: ' + Number(a.rating) + ' &#9733;' : '') + '</div>' +
+            '<div style="font-size:12px; color:var(--muted); margin-bottom:4px;"><strong>Manzil:</strong> ' + escapeHtml(a.addressText) + ' &bull; ' + (isTodayMs(tsMs(a.createdAt)) ? '' : uzDayLabel(uzDay(tsMs(a.createdAt)), uzDay(nowMs())) + ' ') + hhmm(tsMs(a.createdAt)) + (a.rating ? ' &bull; Baho: ' + Number(a.rating) + ' &#9733;' : '') + '</div>' +
             renderOrderVisualItems(a.items) +
             '<div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px;">' +
               '<strong>' + formatSom(a.grandTotal) + ' (' + escapeHtml(a.paymentMethod) + ')</strong>' +
@@ -4202,9 +4706,9 @@
     ui.selectedStore = st.s && findStore(st.s) ? st.s : null;
     saveUi();
     render();
-    try { var m = document.getElementById("main-scroll"); if (m) m.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
   });
 
+  var lastScreen = null;
   function render() {
     syncHistory();
     try {
@@ -4224,7 +4728,18 @@
       var sideOld = appEl.querySelectorAll(".pills-row, .rev-wrap"), sideX = [];
       for (var sx = 0; sx < sideOld.length; sx++) sideX.push(sideOld[sx].scrollLeft);
 
+      /* Ekran almashsa: katalogdagi joy eslab qolinadi, qaytganda aynan o'sha joy ochiladi */
+      var scr = !ui.entered ? "w" : ui.activeTab + (ui.activeTab === "home" ? "|" + (ui.selectedStore || "") : ""), moved = scr !== lastScreen;
+      var anchor = takeAnchor(), wasView = view && document.getElementById("cat-list") ? view : null;
+      if (moved && wasView) wasView.at = anchor;
+      if (wasView) for (var wn = 0; wn < wasView.nodes.length; wn++) if (wasView.nodes[wn].parentNode) wasView.nodes[wn].parentNode.removeChild(wasView.nodes[wn]);
+      var keepY = pageY();
+      lastScreen = scr;
+      wantProducts = [];
+
       if (!ui.entered) {
+        view = null;
+        if (moved) setTimeout(scrollTop0, 0);
         appEl.innerHTML = renderWelcome() + (toastMsg ? '<div class="toast-bar">' + escapeHtml(toastMsg) + '</div>' : '');
         return;
       }
@@ -4246,6 +4761,7 @@
       }
 
       var bodyHtml = "";
+      if (!(ui.activeTab === "home" && ui.selectedStore)) view = null;
       if (data.error) {
         bodyHtml += '<div class="info-banner" style="margin:0 0 12px;">' + escapeHtml(data.error) + '</div>';
       }
@@ -4298,6 +4814,11 @@
         (qrOpen ? renderQrBig() : '') +
         (toastMsg ? '<div class="toast-bar">' + escapeHtml(toastMsg) + '</div>' : '');
 
+      var filled = !!document.getElementById("cat-list");
+      if (moved) { scrollTop0(); if (filled) { var back = view.at; view.at = null; fillCatalog(back); } }
+      else if (filled) fillCatalog(wasView === view ? anchor : { y: keepY });
+      else if (Math.abs(pageY() - keepY) > 1) scrollByY(keepY - pageY());
+      if (wantProducts.length && backend.wantIds) backend.wantIds(wantProducts);
       var sideNew = appEl.querySelectorAll(".pills-row, .rev-wrap");
       var gals = appEl.querySelectorAll(".gal-row");
       for (var gi = 0; gi < gals.length; gi++) { var gp = galPos[gals[gi].getAttribute("data-gal")]; if (gp) gals[gi].scrollLeft = gp * gals[gi].clientWidth; }
@@ -4315,7 +4836,9 @@
       if (focusBind) {
         var el = document.querySelector('[data-bind="' + focusBind + '"]');
         if (el && el.tagName !== "SELECT") {
-          el.focus();
+          var fy = pageY();
+          try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+          scrollByY(fy - pageY());
           if (el.type === "number") { var nv = el.value; el.value = ""; el.value = nv; } /* kursor raqam oxirida qolsin */
           else { try { if (selS !== null) el.setSelectionRange(selS, selE); } catch (e) {} }
         }
@@ -4401,7 +4924,6 @@
     }
     setBound(bind, target.value);
     saveUi();
-    if (bind === "searchQuery") catalogLimit = 30;
     if (bind === "sellerSearch") sellerLimit = 40;
     if (bind === "orderSearch") adminLimit = 50;
     if (bind === "searchQuery" || bind === "orderSearch" || bind === "sellerSearch") render();
@@ -4732,6 +5254,7 @@
       ui.cart = [];
       for (var k = ids.length - 1; k >= 0; k--) ui.myOrderIds.unshift(ids[k]);
       if (ui.myOrderIds.length > 30) ui.myOrderIds.length = 30;
+      if (backend.watchNew) backend.watchNew(ids);
       ui.selectedTrackOrderId = ids[0];
       ui.activeTab = "track";
       saveUi();
@@ -4878,7 +5401,8 @@
       ui.selectedStore = el.getAttribute("data-store");
       ui.category = "Barchasi";
       ui.searchQuery = "";
-      catalogLimit = 30;
+      delete views[ui.selectedStore]; /* do'kon ro'yxatdan tanlansa — boshidan; Orqaga bilan qaytsa — o'sha joydan */
+      if (backend.reopen) backend.reopen(ui.selectedStore);
     } else if (action === "continue-shopping") {
       /* Oxirgi ochilgan do'konga qaytamiz; bo'lmasa — savatdagi mahsulot do'koniga */
       if (!ui.selectedStore && ui.cart.length) {
@@ -4901,7 +5425,6 @@
       ui.activeTab = "admin";
     } else if (action === "set-category") {
       ui.category = el.getAttribute("data-cat");
-      catalogLimit = 30;
     } else if (action === "save-store") {
       saveStoreSettings(el.getAttribute("data-store"));
       return;
@@ -4980,8 +5503,10 @@
         grow.scrollTo({ left: gn >= grow.children.length ? 0 : gn * grow.clientWidth, behavior: "smooth" });
       }
       return;
-    } else if (action === "show-more") {
-      catalogLimit += 30;
+    } else if (action === "hist-more") {
+      var haveMine = Object.keys(data.myOrders).length;
+      if (haveMine > histShown || !ui.hist.more) { histShown += HIST; render(); } else backend.moreMine();
+      return;
     } else if (action === "seller-more") {
       sellerLimit += 40;
     } else if (action === "tg-find") {
@@ -5077,8 +5602,8 @@
       saveProduct();
       return;
     } else if (action === "seller-edit") {
-      var ep = findProduct(pid);
-      if (ep) {
+      if (busy) return;
+      var openEdit = function (ep) {
         ui.sellerForm = {
           editId: ep.id,
           name: ep.name,
@@ -5093,10 +5618,13 @@
           prep: ep.prep ? String(ep.prep) : "",
           low: typeof ep.low === "number" ? String(ep.low) : ""
         };
-        var scroller = document.getElementById("main-scroll");
-        if (scroller) scroller.scrollTop = 0;
-        window.scrollTo(0, 0);
-      }
+        saveUi();
+        render();
+        scrollTop0();
+      };
+      if (!backend.getProduct || !TELEGRAM.server) { if (findProduct(pid)) openEdit(findProduct(pid)); return; }
+      run(backend.getProduct(pid)).then(openEdit, function () {});
+      return;
     } else if (action === "seller-clear-img") {
       var delAt = Number(el.getAttribute("data-i")) || 0;
       ui.sellerForm.img = photosOf(ui.sellerForm.img).filter(function (x, k) { return k !== delAt; }).join("|");
