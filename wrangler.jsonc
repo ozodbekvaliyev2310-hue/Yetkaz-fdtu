@@ -6,10 +6,11 @@
   "compatibility_date": "2026-06-01",
   "assets": { "directory": "./site" },
   "d1_databases": [
-    { "binding": "DB" },
-    { "binding": "ARXIV" }
+    { "binding": "DB", "database_name": "yetkaz-fdtu-db", "database_id": "d95ca36a-bfd4-4b57-bdb4-5504e77ed1af" },
+    { "binding": "ARXIV", "database_name": "yetkaz-fdtu-arxiv", "database_id": "76470bfd-a642-4f17-ba02-87512e89eda8" }
   ],
   "triggers": { "crons": ["* * * * *"] },
+  "vars": { "SITE": "https://yetkaz-fdtu.yetkaz.workers.dev/" },
   "observability": { "enabled": true },
   "keep_vars": true
 }
