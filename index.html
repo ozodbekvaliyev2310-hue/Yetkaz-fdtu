@@ -2827,7 +2827,7 @@
         var sel = ui.entered && ui.activeTab === "home" && ui.selectedStore;
         if (sel && viaCatalog) loadCatalog(sel);
         else if (sel && !data.full[sel]) {
-          var cat = isFeed(sel) ? "Barchasi" : ui.category;
+          var cat = isFeed(sel) || String(ui.searchQuery || "").trim() ? "Barchasi" : ui.category;
           if (!pageOf(sel, cat).ids.length) loadPage(sel, cat);
           if (String(ui.searchQuery || "").trim()) loadLight(sel);
         } else if (!sel) data.ready = true;
@@ -3534,7 +3534,7 @@
   function renderStoreCatalog() {
     var storeKey = ui.selectedStore;
     var feed = (findStore(storeKey) || {}).view === "feed";
-    var category = feed ? "Barchasi" : ui.category, query = String(ui.searchQuery || "").trim().toLowerCase();
+    var query = plainText(ui.searchQuery), category = feed || query ? "Barchasi" : ui.category;
     var pg = backend.paged ? backend.paged(storeKey, category) : null;
     syncView(storeKey, category, query, feed, pg);
     var searching = !!pg && !!query; /* zaxira yo'l: hamma nomlar hali kelmagan */
@@ -3558,7 +3558,7 @@
       prodsHtml =
         '<div class="card" style="text-align:center; padding:24px 16px;">' +
           (String(ui.searchQuery || "").trim() || category !== "Barchasi"
-            ? '<div style="font-size:16px; font-weight:900; margin-bottom:6px;">Mahsulot topilmadi</div><p class="muted-note">' + (feed ? 'Boshqa so‘z yozib ko‘ring.' : 'Boshqa so‘z yozing yoki «Barchasi» bo‘limini tanlang.') + '</p>'
+            ? '<div style="font-size:16px; font-weight:900; margin-bottom:6px;">Mahsulot topilmadi</div><p class="muted-note">' + (feed || query ? 'Boshqa so‘z yozib ko‘ring.' : 'Boshqa so‘z yozing yoki «Barchasi» bo‘limini tanlang.') + '</p>'
             : '<div style="font-size:16px; font-weight:900; margin-bottom:6px;">Hozircha mahsulot qo‘shilmagan</div><p class="muted-note">Sotuvchi mahsulot qo‘shishi bilan bu yerda ko‘rinadi.</p>') +
         '</div>';
     } else {
@@ -3613,6 +3613,7 @@
   }
 
   /* ===== Mahsulotlar oynasi: 20 tadan bo'lak. Ekrandan uzoqdagi bo'lak o'chiriladi (balandligi qoladi), yaqinlashsa qayta chiziladi ===== */
+  function plainText(x) { return String(x || "").toLowerCase().replace(/['`\u2018\u2019\u02bb\u02bc\u00b4]/g, "").replace(/\s+/g, " ").trim(); }
   var views = {}, view = null;
   function syncView(store, cat, query, feed, pg) {
     var key = cat + "|" + query + "|" + (pg ? "p" : "f"), v = views[store], i, p, list = [];
@@ -3622,7 +3623,7 @@
       for (i = 0; i < data.products.length; i++) {
         p = data.products[i];
         if (p.store !== store || (cat !== "Barchasi" && p.category !== cat)) continue;
-        if (query && String(p.name || "").toLowerCase().indexOf(query) === -1 && (feed || String(p.category || "").toLowerCase().indexOf(query) === -1)) continue;
+        if (query && plainText(p.name).indexOf(query) === -1 && (feed || plainText(p.category).indexOf(query) === -1)) continue;
         rows.push(p);
       }
       /* Bor mahsulotlar tepada, tugaganlar pastda */
